@@ -24,7 +24,7 @@ FastAPI 관제 서버 + ROS2 Jazzy + Streamlit 대시보드. 학습하면서 단
 | Wi-Fi · ROS 도메인 설정, 카메라 켜기 | 🛠 로봇 관제 탭 | 블루투스 (Pinky Studio 와 같은 프로토콜) |
 | bringup 시작 / 정지 | 🛠 로봇 관제 탭 | 핑키 Jupyter 터미널 원격 실행 |
 | 카메라 영상 | 로봇 탭 | 핑키 카메라 스트리머 (`:5000/stream`) 또는 ROS `/camera/image_raw` |
-| 🧠 YOLO 감지: 🔥 화재 (fire) · 🆘 요구조자 (Emergency / Normal) | 로봇 탭 (카메라 아래 토글) | 감지 서버 `:8001` 이 모델 2개로 카메라 영상에 박스를 그려서 보냄 |
+| 🧠 YOLO 감지: 🔥 화재 (fire) · 🆘 요구조자 (Emergency / Normal) · 🤖 핑키프로 (pinky) | 로봇 탭 (카메라 아래 토글) | 감지 서버 `:8001` 이 모델 3개로 카메라 영상에 박스를 그려서 보냄 (핑키프로는 분홍 박스) |
 | 📸 스크린샷 저장 | 로봇 탭 (카메라 아래) | 카메라 + 위치 · 배터리 글자 → `data/screenshots/` |
 | 라이다 (20 cm 간격, 최대 1 m) | 로봇 탭 | ROS `/scan` |
 | 🗺 지도 만들기 (SLAM 시작/정지, 실시간 지도, 저장) | 로봇 탭 (라이다 아래) | 핑키에서 `slam_toolbox`, 서버가 `/map` · `/tf` 구독 → `data/maps/<이름>.pgm · .yaml` |
@@ -111,6 +111,7 @@ cd ~/WorkPlace/HotPinky-119/detector
 - `--timeout-graceful-shutdown 2`: 영상 스트림이 열려 있어도 2초 안에 재시작
 - 서버 주소가 다르면: `PINKY_API_URL=http://<서버IP>:8000 streamlit run app.py`
 - 감지 서버: 요구조자 모델 `detector/models/emergency_v1.pt` (YOLOv8n, 클래스 `Emergency` · `Normal`) + 화재 모델 `detector/models/fire_v1.pt` (클래스 `fire`, 주황 박스). 바꾸려면 `YOLO_MODEL=<경로>` · `YOLO_FIRE_MODEL=<경로>` (화재 모델 파일이 없으면 요구조자 감지만), 신뢰도 기준은 `YOLO_CONF=0.5`. 아무도 안 보면 10초 뒤 감지를 멈춤
+- 핑키프로 모델 `detector/models/pinky_v1.pt` (YOLOv8n, 클래스 `pinky`, 분홍 박스): 다른 핑키 로봇을 알아봄. 파일이 없으면 핑키 감지 없이 동작, 바꾸려면 `YOLO_PINKY_MODEL=<경로>` · `PINKY_LABELS=pinky`. 자동 발견 보고(화재 · 요구조자)에는 쓰지 않음 — 아래 [🤖 핑키프로 인식](#-핑키프로-인식) 참고
 - 테마(핑크 · 폰트): `dashboard/.streamlit/config.toml`
 
 ## 실물 핑키 연결 순서
@@ -178,7 +179,7 @@ cd ~/WorkPlace/HotPinky-119/detector
 | 구분 | 엔드포인트 |
 |---|---|
 | 상태 | `GET /health` (모델 이름 · 클래스 · 신뢰도 기준) |
-| 감지 | `GET /robots/{id}/stream` (박스를 그린 MJPEG), `GET /robots/{id}/detections` (감지 결과 JSON) |
+| 감지 | `GET /robots/{id}/stream` (박스를 그린 MJPEG), `GET /robots/{id}/detections` (감지 결과 JSON, `pinkies` = 보이는 핑키프로 박스들) |
 | 자동 보고 | `POST /robots/{id}/report` `{"enabled": true}` |
 
 ## 폴더 구조
@@ -197,8 +198,10 @@ dashboard/
   app.py             Streamlit 대시보드
   teleop.html        수동 조작 패드 (방향키 · 버튼 → /cmd_vel)
 detector/
-  detector.py        화재 · 요구조자 감지 서버 (YOLO → 박스 그린 MJPEG + 감지 결과 JSON, :8001)
-  models/            학습된 YOLO 모델 (emergency_v1.pt, fire_v1.pt)
+  detector.py        화재 · 요구조자 · 핑키프로 감지 서버 (YOLO → 박스 그린 MJPEG + 감지 결과 JSON, :8001)
+  models/            학습된 YOLO 모델 (emergency_v1.pt, fire_v1.pt, pinky_v1.pt)
+  train_pinky.py     핑키프로 모델 학습 (datasets/pinky → models/pinky_v1.pt)
+  datasets/pinky/    핑키프로 학습 데이터 (사진 40장 + YOLO 라벨 + data.yaml)
 data/                (git 제외) robot_setup.json, screenshots/, maps/
 Docs/                개발 일지
 ```
@@ -217,7 +220,33 @@ Docs/                개발 일지
 | 감지 결과가 "⏳ 카메라 영상에 연결할 수 없어요" | 핑키 카메라가 꺼져 있음 (위 항목) |
 | pip 설치 중 `No space left on device` | 디스크 부족. `pip cache purge` 로 캐시 정리, 설치는 `--no-cache-dir` |
 
+## 🤖 핑키프로 인식
+
+카메라 영상에서 다른 핑키프로 로봇을 찾아 분홍 박스(`pinky`)로 표시해요.
+
+- 모델: `detector/models/pinky_v1.pt` (YOLOv8n). pinky2 카메라로 찍은 핑키프로 사진 40장(앞 · 옆 · 뒤, 30~100 cm)으로 학습 (학습 32장 / 검증 8장)
+- 성능: 검증 사진 8장 모두 찾음 (신뢰도 0.87~0.97, mAP50 1.0 · mAP50-95 0.85). 사진이 모두 같은 교실 · 같은 바닥이라 다른 장소 · 조명 · 아주 먼 로봇은 놓칠 수 있음 → 그 장면 사진을 추가해서 다시 학습
+- 감지 서버는 모델 파일이 있으면 자동으로 같이 돌림 (`GET /health` 의 `models` 에 `pinky_v1.pt` 가 보이면 켜진 것). `GET /robots/{id}/detections` 의 `pinkies` 로 보이는 핑키 박스만 따로 받을 수 있음
+- 지금은 **표시만** 해요 (피하기 · 양보 같은 동작은 없음)
+
+### 다시 학습하기
+
+1. 핑키프로가 보이는 사진 추가: 대시보드 📸 스크린샷(`data/screenshots/`) 등, 여러 각도 · 거리 · 장소에서
+2. 라벨링: YOLO 형식(`0 cx cy w h`, 0~1 비율), 클래스 이름 `pinky` (Roboflow · labelImg · CVAT 등)
+3. 사진은 `detector/datasets/pinky/images/train`, 라벨(사진과 같은 이름의 `.txt`)은 `labels/train` 에 (5장 중 1장 정도는 `val`)
+4. 학습 → 끝나면 `models/pinky_v1.pt` 로 복사됨, 감지 서버 다시 켜기
+
+```bash
+cd detector
+.venv/bin/python train_pinky.py                 # 기본 120번, CPU (몇 분 ~ 수십 분)
+.venv/bin/python train_pinky.py --epochs 150 --device 0   # GPU 가 있으면
+```
+
+- 검증 사진이 적어서 점수가 출렁이므로 일찍 끝내지 않고 끝까지 학습한 모델(`last.pt`)을 씀 (`--patience N` 으로 일찍 끝내기 가능)
+- 학습 결과 그래프 · 중간 모델은 `detector/runs/pinky/` (git 제외)
+
 ## 개발 일지
 
 - [1일차 (2026-11-19)](Docs/1일차.html) — FastAPI 서버, 화재 지점 API, ROS2 카메라 스트림, Streamlit 대시보드
 - 2일차 (2026-11-21) — 실물 핑키 2대 연결: 연결 확인, 블루투스 설정, 도메인별 접속(CycloneDDS), 라이다 · odom · 배터리, bringup 버튼, 수동 조작, 부저 · 사이렌, 스크린샷, 요구조자 감지(YOLO `emergency_v1.pt` → 대시보드 카메라 박스), SLAM 지도 만들기
+- 2026-11-26 — 🤖 핑키프로 인식: pinky2 카메라 사진 40장 라벨링 → YOLOv8n 학습(`pinky_v1.pt`) → 감지 서버에 세 번째 모델로 추가 (분홍 박스, `/detections` 의 `pinkies`), 학습 스크립트 `train_pinky.py`

@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+data/
+detector/runs/
+*.cache
+detector/yolov8n.pt
