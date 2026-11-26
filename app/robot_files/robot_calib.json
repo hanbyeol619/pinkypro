@@ -1,0 +1,15 @@
+{
+  "_설명": "로봇마다 다른 보정값 (Docs/문제해결_1.html · 5일차 정리). wheel_separation [m]: 제자리 회전 테스트(tools/rotation_test.py)로 맞춘 바퀴 간격. ekf_imu: EKF 가 IMU 방향을 쓸지 (false = 바퀴만). imu_yaw_scale: IMU 방향 변화에 곱할 배율 (회전 테스트: 실제 ÷ IMU).",
+  "pinky1": {
+    "wheel_separation": 0.0957,
+    "ekf_imu": false,
+    "_메모": "2026-11-26 회전 테스트: 0.0953 에서 오도메트리 +0.5% → 0.0957. IMU 방향이 한 바퀴에 약 9° 덜 셈 (칩이 약 11.6° 기울어짐, 원인 확인 전까지 안 씀) → 회전 테스트 6번 평균 IMU 배율 1.023 (1.018~1.028).",
+    "imu_yaw_scale": 1.023
+  },
+  "pinky2": {
+    "wheel_separation": 0.0953,
+    "ekf_imu": true,
+    "_메모": "2026-11-26 회전 테스트: 오도메트리 ±1.5°, IMU 방향 ±2° 안",
+    "imu_yaw_scale": 1.0
+  }
+}

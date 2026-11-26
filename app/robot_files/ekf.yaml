@@ -1,0 +1,37 @@
+# HotPinky-119 EKF 설정 (robot_localization, 핑키 안에서 실행 → app/robot_shell.py 의 ekf_start)
+# 바퀴 오도메트리(/odom) 의 앞뒤 속도 + IMU(/imu_raw) 의 방향을 합쳐서 odom → base_footprint TF 를 만듦
+# 바퀴는 회전할 때 미끄러지면 방향이 틀어지고, IMU 방향은 미끄러짐과 상관없음 (회전 테스트 ±2°, Docs/문제해결_1.html)
+/**:                                             # 노드 이름과 상관없이 적용 (hotpinky_ekf)
+  ros__parameters:
+    frequency: 30.0                              # [Hz] 결과(TF · /odometry/filtered) 를 내보내는 주기
+    sensor_timeout: 0.2                          # [s] 센서가 이 시간 동안 안 오면 예측만으로 진행
+    two_d_mode: true                             # 바닥 위 2D 로봇: 높이 · 기울기(roll, pitch) 는 0 으로 고정
+    publish_tf: true                             # odom → base_footprint TF 를 보냄 (핑키 bringup 의 TF 는 끔: robot_files/bringup_ekf.launch.xml)
+    print_diagnostics: false                     # 진단 토픽 안 보냄 (네트워크 절약)
+
+    map_frame: map                               # 지도 좌표계 (SLAM 이 map → odom 을 보냄)
+    odom_frame: odom                             # 오도메트리 좌표계
+    base_link_frame: base_footprint              # 로봇 기준 좌표계 (bringup · SLAM · Nav2 와 같게)
+    world_frame: odom                            # 이 EKF 가 만드는 것 = odom → base_footprint
+
+    # 바퀴 오도메트리: 앞뒤 속도(vx) 와 옆 속도(vy = 0, 차동 구동은 옆으로 못 감) 만 씀
+    # 순서: [x, y, z, roll, pitch, yaw, vx, vy, vz, vroll, vpitch, vyaw, ax, ay, az]
+    odom0: /odom
+    odom0_config: [false, false, false,
+                   false, false, false,
+                   true,  true,  false,
+                   false, false, false,
+                   false, false, false]
+    odom0_queue_size: 10                         # 받아 둘 메시지 수
+    odom0_differential: false                    # 속도는 그대로 씀
+
+    # IMU: 방향(yaw) 만 씀. 칩 안에서 자이로 + 가속도를 합친 값이라 정확 (자이로 각속도는 배율 오차 약 3.5% → 안 씀)
+    imu0: /imu_raw
+    imu0_config: [false, false, false,
+                  false, false, true,
+                  false, false, false,
+                  false, false, false,
+                  false, false, false]
+    imu0_queue_size: 20                          # 50 Hz 라 조금 넉넉히
+    imu0_relative: true                          # 시작할 때 방향을 0 으로 (IMU 모드는 절대 방위가 없음 → 바퀴 오도메트리와 같은 기준)
+    imu0_remove_gravitational_acceleration: true # (가속도는 안 쓰지만 기본 설정 유지)

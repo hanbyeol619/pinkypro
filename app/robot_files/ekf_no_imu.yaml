@@ -1,0 +1,15 @@
+# EKF 설정 덮어쓰기: IMU 를 안 쓰는 로봇 (robot_calib.json 의 "ekf_imu": false) — ekf.yaml 다음에 읽음
+# IMU 방향을 빼고, 대신 바퀴 오도메트리의 회전 속도(vyaw) 를 씀 (안 쓰면 방향이 아예 안 바뀜)
+/**:
+  ros__parameters:
+    # 순서: [x, y, z, roll, pitch, yaw, vx, vy, vz, vroll, vpitch, vyaw, ax, ay, az]
+    odom0_config: [false, false, false,
+                   false, false, false,
+                   true,  true,  false,
+                   false, false, true,
+                   false, false, false]
+    imu0_config: [false, false, false,
+                  false, false, false,
+                  false, false, false,
+                  false, false, false,
+                  false, false, false]

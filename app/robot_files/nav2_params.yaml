@@ -1,0 +1,368 @@
+# HotPinky-119 Nav2 설정 (자율 주행 · 탐색)
+# 인수인계 파일(pinky_navigation_handoff/nav2_params.yaml, 핑키 기본값 + inflation 0.10) 을 복사해서
+# 약 2 m 경기장에 맞게 몇 개만 바꿈 (★ 표시)
+# 서버가 Nav2 를 켤 때 핑키의 /tmp/hotpinky_nav2_params.yaml 로 복사해서 사용
+# 단위: 거리 [m], 각도 [rad], 속도 [m/s · rad/s], 시간은 줄마다 표시
+
+# ==========================================================
+# AMCL: 저장된 지도 위에서 "나는 어디 있나" 추정 (위치 추정 모드에서만 씀, SLAM 중에는 안 씀)
+# 로봇 위치 후보(파티클)를 많이 뿌려 두고, 라이다 모양이 지도와 잘 맞는 후보만 살려 나가는 방식
+# ==========================================================
+amcl:
+  ros__parameters:
+    alpha1: 0.2                                  # 회전할 때 생기는 회전 오차 크기 (바퀴 미끄러짐 예상치)
+    alpha2: 0.2                                  # 직진할 때 생기는 회전 오차 크기
+    alpha3: 0.2                                  # 직진할 때 생기는 거리 오차 크기
+    alpha4: 0.2                                  # 회전할 때 생기는 거리 오차 크기
+    alpha5: 0.2                                  # 옆으로 가는 오차 (옴니휠 전용, 핑키 같은 차동 구동은 안 씀)
+    base_frame_id: "base_footprint"              # 로봇 기준 좌표계 이름 (바퀴 축 가운데, 바닥 높이)
+    beam_skip_distance: 0.5                      # [m] 빔 건너뛰기: 지도와 이 거리 이상 다른 빔은 무시 후보 (do_beamskip 이 true 일 때만)
+    beam_skip_error_threshold: 0.9               # 무시하는 빔 비율이 이보다 크면 건너뛰기를 포기 (위치가 크게 틀렸다는 뜻)
+    beam_skip_threshold: 0.3                     # 파티클 중 이 비율 이상이 "안 맞음"이라고 한 빔만 무시
+    do_beamskip: false                           # 빔 건너뛰기 사용 여부 (꺼 둠 → 위 3개는 안 쓰임)
+    global_frame_id: "map"                       # 지도 좌표계 이름
+    lambda_short: 0.1                            # z_short(예상보다 가까이 맞은 빔) 확률이 거리에 따라 줄어드는 정도
+    laser_likelihood_max_dist: 2.0               # [m] 지도에서 벽까지 거리를 이 값까지만 계산 (likelihood_field 모델)
+    laser_max_range: 100.0                       # [m] 이보다 먼 빔은 안 씀 (사실상 제한 없음)
+    laser_min_range: -1.0                        # [m] 이보다 가까운 빔은 안 씀 (-1: 라이다가 알려 주는 값 사용)
+    laser_model_type: "likelihood_field"         # 빔 끝점이 지도 벽과 얼마나 가까운지로 점수 매김 (빠르고 흔히 씀)
+    max_beams: 60                                # 한 번 계산할 때 쓰는 빔 수 (360개 중 골고루 60개 → 계산 절약)
+    max_particles: 2000                          # 위치 후보 최대 개수 (위치를 잘 모를 때 늘어남)
+    min_particles: 500                           # 위치 후보 최소 개수 (위치를 잘 알 때 줄어듦)
+    odom_frame_id: "odom"                        # 오도메트리 좌표계 이름
+    pf_err: 0.05                                 # 파티클 수 자동 조절(KLD) 허용 오차: 작을수록 후보를 많이 씀
+    pf_z: 0.99                                   # 파티클 수 자동 조절(KLD) 신뢰도
+    recovery_alpha_fast: 0.0                     # 위치를 잃었을 때 무작위 후보 뿌리기 (빠른 평균, 0 = 끔)
+    recovery_alpha_slow: 0.0                     # 위치를 잃었을 때 무작위 후보 뿌리기 (느린 평균, 0 = 끔)
+    resample_interval: 1                         # 몇 번 갱신마다 후보를 다시 뽑을지 (1 = 매번)
+    robot_model_type: "nav2_amcl::DifferentialMotionModel"  # 차동 구동 (바퀴 2개로 직진 · 회전) 움직임 모델
+    save_pose_rate: 0.5                          # [Hz] 마지막 위치를 저장하는 주기 (다시 켤 때 이어서 쓰려고)
+    sigma_hit: 0.2                               # [m] 빔 끝점과 벽 사이 거리 허용 정도 (클수록 너그럽게 점수 줌)
+    tf_broadcast: true                           # map → odom 보정값을 TF 로 내보낼지 (true 여야 서버가 지도 위 위치를 앎)
+    transform_tolerance: 1.0                     # [s] map → odom TF 를 이만큼 미래 시각으로 찍어서 보냄 (늦게 도착해도 쓰이게)
+    update_min_a: 0.1                            # [rad] 이만큼 돌아야 위치 추정을 다시 계산 (약 6°)
+    update_min_d: 0.15                           # [m] 이만큼 움직여야 위치 추정을 다시 계산
+    z_hit: 0.5                                   # 빔 점수 비율: 지도 벽에 맞음
+    z_max: 0.05                                  # 빔 점수 비율: 최대 거리 (아무것도 안 맞음)
+    z_rand: 0.5                                  # 빔 점수 비율: 무작위 잡음
+    z_short: 0.05                                # 빔 점수 비율: 예상보다 가까이 맞음 (지도에 없는 물체)
+    scan_topic: scan                             # 라이다 토픽
+    set_initial_pose: true                       # 켜자마자 아래 위치를 시작 위치로 씀
+    initial_pose: [0, 0, 0]                      # 시작 위치 (x, y, 방향)
+
+# ==========================================================
+# BT Navigator: "목표로 가기" 전체 흐름 관리 (행동 트리: 경로 계획 → 따라가기 → 막히면 복구 동작)
+# 서버가 보내는 NavigateToPose 목표를 받는 곳
+# ==========================================================
+bt_navigator:
+  ros__parameters:
+    global_frame: map                            # 목표 좌표계 (지도)
+    robot_base_frame: base_link                  # 로봇 기준 좌표계 (base_footprint 와 x · y 같음, 높이만 다름)
+    odom_topic: odom                             # 현재 속도를 읽을 오도메트리 토픽
+    bt_loop_duration: 10                         # [ms] 행동 트리를 한 번 도는 주기
+    default_server_timeout: 20                   # [ms] 행동 트리가 다른 서버(planner · controller) 응답을 기다리는 시간
+    wait_for_service_timeout: 1000               # [ms] 켤 때 다른 서버가 준비되기를 기다리는 시간
+    action_server_result_timeout: 900.0          # [s] 목표 결과를 이 시간 동안 보관 (오래 걸리는 목표도 결과를 받을 수 있게)
+    navigators: ["navigate_to_pose", "navigate_through_poses"]  # 받을 수 있는 목표 종류: 한 점 / 여러 점 차례로
+    navigate_to_pose:                            # 한 점으로 가기 (우리 서버가 쓰는 것)
+      plugin: "nav2_bt_navigator::NavigateToPoseNavigator"
+    navigate_through_poses:                      # 여러 점 거쳐 가기 (지금은 안 씀)
+      plugin: "nav2_bt_navigator::NavigateThroughPosesNavigator"
+    # 행동 트리 파일은 기본값 사용 (경로를 계속 다시 계획 + 막히면 복구 동작):
+    # nav2_bt_navigator/navigate_to_pose_w_replanning_and_recovery.xml
+    # nav2_bt_navigator/navigate_through_poses_w_replanning_and_recovery.xml
+    # 여기서 default_nav_to_pose_bt_xml 등으로 바꿀 수 있음
+
+    # plugin_lib_names: 직접 만든 행동 트리 노드를 추가할 때 씀 (기본 노드는 자동으로 들어감)
+    # plugin_lib_names: []
+
+    error_code_names:                            # 실패했을 때 결과에 담을 오류 코드 종류
+      - compute_path_error_code                  # 경로 계획 실패 코드 (planner_server)
+      - follow_path_error_code                   # 경로 따라가기 실패 코드 (controller_server)
+
+# ==========================================================
+# Controller Server: 그려진 경로를 실제 속도 명령(cmd_vel)으로 바꿔 따라가는 곳
+# ==========================================================
+controller_server:
+  ros__parameters:
+    # --- 시스템 기본 설정 ---
+    /bond_disable_heartbeat_timeout: true    # 라이프사이클 노드 간 상태 체크(하트비트) 타임아웃 무시 여부
+
+    # ==========================================================
+    # 1. 주행 컨트롤러 (Regulated Pure Pursuit) 파라미터
+    #    경로 위 앞쪽 한 점(주시점, carrot)을 계속 쫓아가는 방식
+    # ==========================================================
+    FollowPath:                              # 컨트롤러 이름 (아래 controller_plugins 에서 이 이름을 씀)
+      plugin: nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController  # 사용할 컨트롤러 종류
+      stateful: true                         # 플러그인이 이전 상태를 기억할지 여부
+
+      # 기본 주행 및 속도
+      desired_linear_vel: 0.12               # ★ 0.2 → 0.12 m/s: 좁은 경기장이라 천천히
+      allow_reversing: false                 # 후진 허용 여부 (false: 무조건 전진/제자리 회전으로 해결)
+      max_angular_accel: 3.2                 # [rad/s^2] 최대 각가속도 (회전할 때 얼마나 빨리 가속할지)
+
+      # 경로 추종 (Lookahead, 시선 두기)
+      lookahead_dist: 0.25                   # ★ 0.6 → 0.25 m: 경기장(약 2 m)에 비해 너무 멀리 봄 → 모서리를 깎아 돎
+      use_velocity_scaled_lookahead_dist: true # 현재 속도에 비례해 주시 거리를 늘릴지 여부
+      lookahead_time: 1.5                    # [s] 속도 비례 주시 시간 (속도 * 시간 = 주시 거리)
+      min_lookahead_dist: 0.15               # ★ 0.3 → 0.15 m
+      max_lookahead_dist: 0.35               # ★ 0.9 → 0.35 m
+      curvature_lookahead_dist: 0.25         # ★ 0.6 → 0.25 m: lookahead_dist 와 맞춤
+      use_fixed_curvature_lookahead: false   # 곡률 계산용 거리를 고정값으로 쓸지 여부 (false면 주시거리와 연동)
+
+      # 제자리 회전 (고개 먼저 돌리기)
+      use_rotate_to_heading: true            # 경로 방향과 로봇 헤딩이 다를 때 제자리 회전 먼저 하기
+      rotate_to_heading_min_angle: 0.35      # [rad] 약 20도 이상 차이나면 제자리 회전 모드 진입
+      rotate_to_heading_angular_vel: 1.0     # [rad/s] 제자리 회전할 때의 회전 속도
+
+      # 커브길 감속 (Regulated)
+      use_regulated_linear_velocity_scaling: false  # 급커브에서 속도 줄이기
+      regulated_linear_scaling_min_radius: 0.5     # [m] 이 반경보다 좁은 커브를 돌 때는 속도를 최소로 낮춤
+      regulated_linear_scaling_min_speed: 0.05     # [m/s] 커브를 돌 때 낼 수 있는 최소 속도 방어선
+
+      # 장애물 접근 시 감속 (Cost Regulated)
+      use_cost_regulated_linear_velocity_scaling: true # 장애물 근처(비용맵 높은 곳)에서 속도 줄이기
+      cost_scaling_dist: 0.2                 # ★ 0.6 → 0.2 m: 통로가 좁아서 0.6 이면 항상 감속
+      cost_scaling_gain: 1.5                 # 장애물 감속 민감도 (클수록 더 팍 줄임)
+      inflation_cost_scaling_factor: 3.0     # 컨트롤러 내부에서 비용을 계산할 때 쓰는 인플레이션 가중치
+
+      # 목적지 접근 시 감속
+      approach_velocity_scaling_dist: 0.2    # ★ 0.6 → 0.2 m
+      min_approach_linear_velocity: 0.05     # [m/s] 목표 지점 근처에서 속도를 줄이더라도 이 속도 밑으론 안 내림
+
+      # 안전 및 충돌 방지
+      use_collision_detection: true          # 현재 위치부터 주시점(Lookahead)까지 충돌 여부 미리 검사
+      max_allowed_time_to_collision_up_to_carrot: 1.0 # 주시점(Carrot)까지 가는 도중 충돌까지 허용되는 최대 시간
+      max_robot_pose_search_dist: 1.4875     # [m] 전역 경로 상에서 로봇과 가장 가까운 점을 찾을 때 최대 탐색 거리
+      transform_tolerance: 0.2               # [s] TF(좌표계 변환) 데이터 최대 허용 지연 시간
+
+      # 취소/종료 시 동작
+      use_cancel_deceleration: false         # 내비게이션 취소 명령이 들어왔을 때 팍 멈추지 않고 부드럽게 감속할지
+      cancel_deceleration: 3.2               # [m/s^2] 취소 시 적용할 감속도
+      interpolate_curvature_after_goal: false # 목표 도달 후 경로 곡률 보간을 계속할지 여부
+
+    # ==========================================================
+    # 2. 컨트롤러 서버 공통 설정
+    # ==========================================================
+    controller_plugins: ["FollowPath"]           # 메인 주행 플러그인 (위에서 설정한 이름)
+    controller_frequency: 20.0                   # [Hz] 제어 명령(cmd_vel)을 1초에 20번 내보냄
+    action_server_result_timeout: 10.0           # [s] 액션 서버 결과 대기 최대 시간
+    autostart_node: false                        # 노드 켤 때 자동 활성화 여부
+    bond_heartbeat_period: 0.1                   # [s] 시스템 상태 체크(하트비트) 주기
+    costmap_update_timeout: 0.3                  # [s] 코스트맵 업데이트가 이 시간 지연되면 멈춤
+    enable_stamped_cmd_vel: false                # TwistStamped 메시지 대신 일반 Twist 메시지 사용
+    failure_tolerance: 0.3                       # [s] 제어 계산 실패를 허용하는 시간
+    publish_zero_velocity: true                  # 목표 도달/취소 시 확실하게 정지하도록 0 속도 명령 발행
+    speed_limit_topic: "speed_limit"             # 속도 제한 구역 적용 시 구독할 토픽 이름
+    odom_topic: "odom"                           # 현재 속도를 읽어올 오도메트리 토픽
+    use_realtime_priority: false                 # 리눅스 실시간(Realtime) 우선순위 사용 여부
+    use_sim_time: false                          # 시뮬레이션 시간 사용 여부 (실제 로봇이므로 false)
+    start_type_description_service: true         # 파라미터 타입 설명 서비스 활성화
+
+    # 미세한 노이즈 속도는 0으로 간주하는 임계치
+    min_theta_velocity_threshold: 0.001          # [rad/s] 회전 속도가 이보다 작으면 0
+    min_x_velocity_threshold: 0.001              # [m/s] 앞뒤 속도가 이보다 작으면 0
+    min_y_velocity_threshold: 0.5                # [m/s] 옆 속도 (차동 구동은 옆으로 못 가서 크게 둬도 상관없음)
+
+    # ==========================================================
+    # 3. 목표 도달 판별 (Goal Checker)
+    # ==========================================================
+    goal_checker_plugins: ["general_goal_checker"]  # 도착 판정기 이름 목록
+
+    general_goal_checker:                        # 도착 판정기 (위 이름)
+      plugin: "nav2_controller::SimpleGoalChecker"  # 거리 + 방향만 보고 판정하는 기본 판정기
+      stateful: true                             # 한 번 위치가 맞으면 그 뒤로는 방향만 맞추면 도착 (위치가 살짝 밀려도 다시 안 감)
+      xy_goal_tolerance: 0.08                    # ★ 0.25 → 0.08 m: 경기장이 작아서 25 cm 면 출발하자마자 도착 처리됨
+      yaw_goal_tolerance: 0.5                    # ★ 0.25 → 0.5 rad (약 29°): 탐색은 도착 방향이 중요하지 않음
+
+    # ==========================================================
+    # 4. 주행 진척도 검사 (Progress Checker)
+    # ==========================================================
+    # 로봇이 좁은 곳에 갇혔거나 끼었는지 판별하는 기능
+    progress_checker_plugins: ["progress_checker"]  # 진척도 검사기 이름 목록
+
+    progress_checker:                            # 진척도 검사기 (위 이름)
+      plugin: "nav2_controller::SimpleProgressChecker"  # 일정 시간 동안 일정 거리를 움직였는지만 보는 기본 검사기
+      movement_time_allowance: 10.0              # [s] 이 시간 동안 아래 거리만큼 못 움직이면 끼인 것으로 판단
+      required_movement_radius: 0.1              # ★ 0.5 → 0.1 m: 짧은 목표(수십 cm)도 '갇힘'으로 오해하지 않게
+
+
+# ==========================================================
+# Local Costmap: 로봇 주변 1 m × 1 m 만 보는 "지금 위험 지도" (라이다로 실시간 갱신)
+# 컨트롤러가 충돌 검사 · 감속에 씀
+# ==========================================================
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      update_frequency: 5.0                      # [Hz] 라이다로 위험 지도를 갱신하는 주기
+      publish_frequency: 2.0                     # [Hz] 위험 지도를 토픽으로 내보내는 주기 (rviz 등에서 보기용)
+      global_frame: odom                         # 오도메트리 좌표 기준 (짧은 시간엔 부드럽고 SLAM 보정에 안 튐)
+      robot_base_frame: base_footprint           # 로봇 기준 좌표계 (footprint 좌표의 원점 = 바퀴 축 가운데)
+      rolling_window: true                       # 지도가 로봇을 따라 움직임 (로봇이 항상 가운데)
+      width: 1                                   # ★ 3 → 1 m: 로봇 주변만 (작은 경기장, 라즈베리파이 계산 절약)
+      height: 1                                  # ★ 3 → 1 m
+      resolution: 0.025                          # ★ 0.05 → 0.025 m: SLAM 지도(2 cm)와 비슷하게 → 좁은 통로가 막혀 보이지 않게
+      #robot_radius: 0.22                        # (안 씀) 로봇을 원으로 볼 때 반지름. footprint 가 있으면 footprint 를 씀
+      footprint: '[[0.05, 0.055], [0.05, -0.055], [-0.085, -0.055], [-0.085, 0.055]]'  # ★ 로봇 모양 [x 앞+ / 뒤-, y 왼+ / 오른-]: 12 cm 정사각형 → 실제(URDF 충돌 모양: 앞 3.9 · 뒤 7.5 · 좌우 약 4.7 cm) + 약 1 cm 여유. 바퀴 축이 앞쪽이라 뒤가 길다
+      plugins: ["voxel_layer", "inflation_layer"]  # 쓰는 층: 라이다 장애물 + 벽 주변 위험 구역 (아래 static_layer 는 목록에 없어서 안 씀)
+      inflation_layer:                           # 벽 주변 위험 구역 층
+        plugin: "nav2_costmap_2d::InflationLayer"
+        cost_scaling_factor: 3.0                 # 벽에서 멀어질수록 위험도가 줄어드는 속도 (클수록 빨리 줄어듦 → 벽 가까이 감)
+        inflation_radius: 0.10                   # [m] 벽에서 이 거리까지 위험 칸으로 칠함
+      voxel_layer:                               # 라이다 장애물 층 (3차원 칸으로 기록)
+        plugin: "nav2_costmap_2d::VoxelLayer"
+        enabled: True                            # 사용
+        publish_voxel_map: True                  # 3차원 칸 지도를 토픽으로 내보냄 (보기용)
+        origin_z: 0.0                            # [m] 3차원 칸의 바닥 높이
+        z_resolution: 0.05                       # [m] 3차원 칸 한 층의 높이
+        z_voxels: 16                             # 층 수 (0.05 × 16 = 0.8 m 높이까지)
+        max_obstacle_height: 2.0                 # [m] 이보다 높은 점은 장애물로 안 침
+        mark_threshold: 0                        # 한 기둥에 몇 칸 이상 차야 장애물로 칠지 (0 = 한 칸만 있어도)
+        observation_sources: scan                # 장애물 정보를 받을 센서 이름 (아래 scan)
+        scan:                                    # 센서 설정
+          topic: /scan                           # 라이다 토픽
+          max_obstacle_height: 2.0               # [m] 이 센서에서 장애물로 칠 최대 높이
+          clearing: True                         # 빔이 지나간 칸은 "비었음"으로 지움 (치운 물체가 계속 남지 않게)
+          marking: True                          # 빔 끝점은 "장애물"로 칠함
+          data_type: "LaserScan"                 # 2D 라이다 데이터
+          raytrace_max_range: 3.0                # [m] 이 거리까지 빔 경로를 "비었음"으로 지움
+          raytrace_min_range: 0.0                # [m] 지우기 시작 거리
+          obstacle_max_range: 2.5                # [m] 이 거리 안의 끝점만 장애물로 칠함
+          obstacle_min_range: 0.0                # [m] 이보다 가까운 끝점은 무시
+      static_layer:                              # 저장 지도 층 (위 plugins 목록에 없어서 지금은 안 쓰임)
+        plugin: "nav2_costmap_2d::StaticLayer"
+        map_subscribe_transient_local: True      # /map 을 늦게 구독해도 마지막 지도를 받음
+      always_send_full_costmap: True             # 바뀐 부분만이 아니라 매번 전체 지도를 보냄
+
+# ==========================================================
+# Global Costmap: 지도 전체의 "위험 지도" (SLAM / 저장 지도 + 라이다)
+# 경로 계획(planner)이 이 위에서 길을 그림
+# ==========================================================
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      footprint_padding: 0.01                    # ★ 0.03 → 0.01 m: footprint 를 실제 크기 + 여유로 맞춰서 더 붙이면 좁은 통로를 못 지나감 (local 은 기본 0.01)
+      update_frequency: 1.0                      # [Hz] 위험 지도 갱신 주기
+      publish_frequency: 1.0                     # [Hz] 토픽으로 내보내는 주기
+      global_frame: map                          # 지도 좌표 기준
+      robot_base_frame: base_footprint           # 로봇 기준 좌표계
+      #robot_radius: 0.22                        # (안 씀) footprint 가 있으면 footprint 를 씀
+      footprint: '[[0.05, 0.055], [0.05, -0.055], [-0.085, -0.055], [-0.085, 0.055]]'  # ★ 로봇 모양 (local 과 같게)
+      resolution: 0.025                          # ★ 0.05 → 0.025 m: SLAM 지도(2 cm)와 비슷하게
+      track_unknown_space: true                  # 모르는 칸을 "모름"으로 따로 기록 (아니면 빈 칸으로 취급)
+      plugins: ["static_layer", "obstacle_layer", "inflation_layer"]  # 쓰는 층: 지도 + 라이다 장애물 + 벽 주변 위험 구역 (순서대로 쌓음)
+      obstacle_layer:                            # 라이다 장애물 층 (2차원)
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: True                            # 사용
+        observation_sources: scan                # 센서 이름 (아래 scan)
+        scan:                                    # 센서 설정 (local 의 voxel_layer 와 같은 뜻)
+          topic: /scan                           # 라이다 토픽
+          max_obstacle_height: 2.0               # [m] 장애물로 칠 최대 높이
+          clearing: True                         # 빔이 지나간 칸은 지움
+          marking: True                          # 빔 끝점은 장애물로 칠함
+          data_type: "LaserScan"                 # 2D 라이다 데이터
+          raytrace_max_range: 3.0                # [m] 지우는 최대 거리
+          raytrace_min_range: 0.0                # [m] 지우기 시작 거리
+          obstacle_max_range: 2.5                # [m] 장애물로 칠 최대 거리
+          obstacle_min_range: 0.0                # [m] 장애물로 칠 최소 거리
+      static_layer:                              # 지도 층 (SLAM 이 만드는 /map 또는 저장 지도)
+        plugin: "nav2_costmap_2d::StaticLayer"
+        map_subscribe_transient_local: True      # /map 을 늦게 구독해도 마지막 지도를 받음
+      inflation_layer:                           # 벽 주변 위험 구역 층
+        plugin: "nav2_costmap_2d::InflationLayer"
+        cost_scaling_factor: 3.0                 # 벽에서 멀어질수록 위험도가 줄어드는 속도
+        inflation_radius: 0.10                   # [m] 벽에서 이 거리까지 위험 칸으로 칠함
+      always_send_full_costmap: True             # 매번 전체 지도를 보냄
+
+# 지도 서버 (위치 추정 모드에서 저장 지도를 읽어 /map 으로 내보냄)
+# 지도 파일은 실행 명령(map:=...)으로 넘기기 때문에 여기서는 안 적음
+# map_server:
+#   ros__parameters:
+#     yaml_filename: ""
+
+map_saver:                                       # 지도 저장 노드 (우리는 서버가 /map 을 직접 받아 저장해서 거의 안 씀)
+  ros__parameters:
+    save_map_timeout: 5.0                        # [s] 지도를 기다리는 최대 시간
+    free_thresh_default: 0.25                    # 차 있을 확률이 이보다 낮으면 빈 칸으로 저장
+    occupied_thresh_default: 0.65                # 차 있을 확률이 이보다 높으면 벽으로 저장
+    map_subscribe_transient_local: True          # /map 을 늦게 구독해도 마지막 지도를 받음
+
+# ==========================================================
+# Planner Server: global costmap 위에서 현재 위치 → 목표까지 경로 그리기
+# ==========================================================
+planner_server:
+  ros__parameters:
+    expected_planner_frequency: 20.0             # [Hz] 경로 계산이 이 속도보다 느리면 경고
+    planner_plugins: ["GridBased"]               # 경로 계획기 이름 목록
+    costmap_update_timeout: 1.0                  # [s] 위험 지도 갱신을 기다리는 최대 시간
+    GridBased:                                   # 경로 계획기 (위 이름)
+      plugin: "nav2_navfn_planner::NavfnPlanner"  # 칸 단위로 가장 싼 길을 찾는 기본 계획기
+      tolerance: 0.1                             # ★ 0.5 → 0.1 m: 목표가 막혀 있으면 이 거리 안의 다른 곳까지만 허용
+      use_astar: false                           # false: 다익스트라 (모든 방향으로 퍼지며 찾음), true: A* (목표 쪽 먼저)
+      allow_unknown: true                        # 모르는 칸도 지나가는 길로 씀 (탐색 중엔 막힌 곳으로 길을 그릴 수 있음)
+
+smoother_server:                                 # 경로 다듬기 (지그재그 경로를 부드럽게)
+  ros__parameters:
+    smoother_plugins: ["simple_smoother"]        # 다듬기 이름 목록
+    simple_smoother:                             # 다듬기 (위 이름)
+      plugin: "nav2_smoother::SimpleSmoother"    # 기본 다듬기
+      tolerance: 1.0e-10                         # 한 번 돌 때 변화가 이보다 작으면 멈춤
+      max_its: 1000                              # 최대 반복 횟수
+      do_refinement: True                        # 한 번 더 다듬기
+
+# ==========================================================
+# Behavior Server: 막혔을 때 빠져나오는 복구 동작 (제자리 회전 · 후진 · 대기 등)
+# ==========================================================
+behavior_server:
+  ros__parameters:
+    local_costmap_topic: local_costmap/costmap_raw       # 충돌 검사에 쓸 주변 위험 지도
+    global_costmap_topic: global_costmap/costmap_raw     # 전체 위험 지도
+    local_footprint_topic: local_costmap/published_footprint   # 로봇 모양 (local costmap 의 footprint)
+    global_footprint_topic: global_costmap/published_footprint # 로봇 모양 (global costmap 의 footprint)
+    cycle_frequency: 10.0                        # [Hz] 복구 동작 제어 주기
+    behavior_plugins: ["spin", "backup", "drive_on_heading", "assisted_teleop", "wait"]  # 쓸 수 있는 복구 동작 목록
+    spin:                                        # 제자리 회전
+      plugin: "nav2_behaviors::Spin"
+    backup:                                      # 뒤로 조금 가기
+      plugin: "nav2_behaviors::BackUp"
+    drive_on_heading:                            # 지금 방향으로 조금 가기
+      plugin: "nav2_behaviors::DriveOnHeading"
+    wait:                                        # 잠깐 기다리기
+      plugin: "nav2_behaviors::Wait"
+    assisted_teleop:                             # 사람이 조종하되 충돌만 막아 주기
+      plugin: "nav2_behaviors::AssistedTeleop"
+    local_frame: odom                            # 주변 기준 좌표계
+    global_frame: map                            # 지도 좌표계
+    robot_base_frame: base_footprint             # 로봇 기준 좌표계
+    transform_tolerance: 0.1                     # [s] TF 지연 허용 시간
+    simulate_ahead_time: 2.0                     # [s] 회전 · 후진 전에 이 시간만큼 미리 움직여 보고 부딪히면 중단 ("Collision Ahead - Exiting Spin")
+    max_rotational_vel: 1.0                      # [rad/s] 복구 회전 최대 속도
+    min_rotational_vel: 0.4                      # [rad/s] 복구 회전 최소 속도
+    rotational_acc_lim: 3.2                      # [rad/s^2] 복구 회전 가속도 제한
+    enable_stamped_cmd_vel: false                # 일반 Twist 메시지 사용
+
+waypoint_follower:                               # 여러 점 차례로 들르기 (지금은 안 씀)
+  ros__parameters:
+    loop_rate: 20                                # [Hz] 확인 주기
+    stop_on_failure: false                       # 한 점에서 실패해도 다음 점으로 계속
+    action_server_result_timeout: 900.0          # [s] 결과 보관 시간
+    waypoint_task_executor_plugin: "wait_at_waypoint"  # 각 점에 도착해서 할 일
+    wait_at_waypoint:                            # 할 일: 기다리기
+      plugin: "nav2_waypoint_follower::WaitAtWaypoint"
+      enabled: True                              # 사용
+      waypoint_pause_duration: 200               # [ms] 각 점에서 기다리는 시간
+
+velocity_smoother:                               # 속도 다듬기: 컨트롤러 속도 명령의 급가속 · 급감속을 막고 최종 상한을 거는 곳
+  ros__parameters:
+    smoothing_frequency: 20.0                    # [Hz] 다듬은 속도를 내보내는 주기
+    scale_velocities: False                      # 한 축이 제한에 걸려도 다른 축 비율은 안 맞춤
+    feedback: "OPEN_LOOP"                        # 실제 속도(odom) 대신 직전 명령을 기준으로 다듬음
+    max_velocity: [0.15, 0.0, 1.5]               # ★ 0.25 → 0.15 m/s: 최종 속도 상한
+    min_velocity: [-0.15, 0.0, -1.5]             # ★ 대칭
+    max_accel: [2.5, 0.0, 3.2]                   # 최대 가속도 [앞뒤 m/s^2, 옆, 회전 rad/s^2]
+    max_decel: [-2.5, 0.0, -3.2]                 # 최대 감속도 [앞뒤, 옆, 회전]
+    odom_topic: "odom"                           # 오도메트리 토픽 (feedback 이 CLOSED_LOOP 일 때 씀)
+    odom_duration: 0.1                           # [s] 오도메트리 평균을 낼 시간
+    deadband_velocity: [0.0, 0.0, 0.0]           # 이보다 작은 속도는 0 으로 (0 = 끔)
+    velocity_timeout: 1.0                        # [s] 이 시간 동안 새 명령이 없으면 0 속도 보냄
+    enable_stamped_cmd_vel: false                # 일반 Twist 메시지 사용

@@ -1,0 +1,55 @@
+# HotPinky-119 SLAM 설정 (slam_toolbox)
+# 핑키 기본값(pinky_navigation/params/mapper_params.yaml) 을 복사해서 작은 경기장에 맞게 몇 개만 바꿈 (★ 표시)
+# 서버가 SLAM 을 켤 때 핑키의 /tmp/hotpinky_slam_params.yaml 로 복사해서 사용
+slam_toolbox:
+  ros__parameters:
+    solver_plugin: solver_plugins::CeresSolver
+    ceres_linear_solver: SPARSE_NORMAL_CHOLESKY
+    ceres_preconditioner: SCHUR_JACOBI
+    ceres_trust_strategy: LEVENBERG_MARQUARDT
+    ceres_dogleg_type: TRADITIONAL_DOGLEG
+    ceres_loss_function: None
+    odom_frame: odom
+    map_frame: map
+    base_frame: base_footprint
+    scan_topic: /scan
+    mode: mapping
+    debug_logging: false
+    throttle_scans: 1
+    transform_publish_period: 0.02
+    map_update_interval: 1.0          # ★ 5.0 → 1.0 초: 대시보드 지도가 자주 갱신됨
+    resolution: 0.02                  # ★ 0.05 → 0.02 m: 한 칸 2 cm (작은 경기장이라 촘촘하게)
+    max_laser_range: 2.0              # ★ 10.0 → 2.0 m: 촘촘하게 본 벽만 지도에 넣음 (3 m 는 먼 벽이 점선, 1.2 m 는 맞출 벽이 적어 지도가 비뚤어짐)
+    minimum_time_interval: 0.5
+    transform_timeout: 0.4
+    tf_buffer_duration: 30.
+    stack_size_to_use: 40000000
+    enable_interactive_mode: true
+    use_scan_matching: true
+    use_scan_barycenter: true
+    minimum_travel_distance: 0.1      # ★ 0.5 → 0.1 m: 10 cm 움직일 때마다 스캔 추가 (기본값은 경기장에 비해 너무 큼)
+    minimum_travel_heading: 0.2       # ★ 0.5 → 0.2 rad: 약 11° 돌 때마다 스캔 추가
+    scan_buffer_size: 10
+    scan_buffer_maximum_scan_distance: 3.0   # ★ 8.0 → 3.0 m: max_laser_range 와 맞춤
+    link_match_minimum_response_fine: 0.1
+    link_scan_maximum_distance: 1.5
+    loop_search_maximum_distance: 3.0
+    do_loop_closing: true
+    loop_match_minimum_chain_size: 10
+    loop_match_maximum_variance_coarse: 3.0
+    loop_match_minimum_response_coarse: 0.35
+    loop_match_minimum_response_fine: 0.45
+    correlation_search_space_dimension: 0.5
+    correlation_search_space_resolution: 0.01
+    correlation_search_space_smear_deviation: 0.1
+    loop_search_space_dimension: 8.0
+    loop_search_space_resolution: 0.05
+    loop_search_space_smear_deviation: 0.03
+    distance_variance_penalty: 0.5
+    angle_variance_penalty: 1.0
+    fine_search_angle_offset: 0.00349
+    coarse_search_angle_offset: 0.349
+    coarse_angle_resolution: 0.0349
+    minimum_angle_penalty: 0.9
+    minimum_distance_penalty: 0.5
+    use_response_expansion: true

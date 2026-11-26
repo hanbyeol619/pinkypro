@@ -1,0 +1,118 @@
+<!-- 11단계: 수동 조작 패드. app.py 가 __API__ 같은 자리를 실제 값으로 바꿔서 화면에 넣음 -->
+<style>
+  body { margin: 0; font-family: sans-serif; color: #5a3a4a; }                         /* 기본 글꼴 · 글자색 */
+  .pad { display: grid; grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(3, 60px);
+         gap: 8px; justify-content: center; }                                          /* 3×3 칸, 가운데 정렬 */
+  button { font-size: 24px; border: none; border-radius: 16px; background: #ffd6e7; color: #c2185b;
+           cursor: pointer; user-select: none; touch-action: none; }                    /* 핑크 둥근 버튼, 길게 눌러도 글자 선택 안 됨 */
+  button.on { background: #ff4f9a; color: #fff; }                                      /* 누르고 있는 버튼 */
+  button.stop { background: #5a3a4a; color: #fff; font-size: 18px; }                   /* 가운데 정지 버튼 */
+  .off button[data-k] { opacity: .35; cursor: not-allowed; }                           /* 수동 조작 Off 면 흐리게 */
+  #msg { text-align: center; font-size: 13px; margin-top: 10px; min-height: 1.2em; }   /* 안내 글자 */
+</style>
+<div id="wrap" class="__CLS__">
+  <div class="pad">
+    <span></span><button data-k="ArrowUp">▲</button><span></span>
+    <button data-k="ArrowLeft">◀</button><button class="stop" id="stop">■</button><button data-k="ArrowRight">▶</button>
+    <span></span><button data-k="ArrowDown">▼</button><span></span>
+  </div>
+  <div id="msg"></div>
+</div>
+<script>
+const API = "__API__", RID = "__ROBOT__", LIN = __LIN__, ANG = __ANG__, ENABLED = __ENABLED__;  // 서버 주소, 로봇, 직진·회전 속도, On/Off
+const KEYS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];  // 쓰는 키
+const held = new Set();  // 지금 누르고 있는 키들 (동시에 ↑ + ← 처럼 대각선 가능)
+const msg = document.getElementById("msg");  // 안내 글자 칸
+msg.textContent = ENABLED ? "↑↓←→ 키나 버튼을 누르는 동안 움직여요 · 떼면 멈춤 · Space = 📸 카메라 스크린샷"
+                          : "수동 조작이 Off 예요 (위 스위치로 켜기)";  // 처음 안내
+
+function velocity() {  // 누른 키 → (직진, 회전) 속도
+  let l = 0, a = 0;  // 처음엔 0
+  if (held.has("ArrowUp")) l += LIN;  // ↑ 앞으로
+  if (held.has("ArrowDown")) l -= LIN;  // ↓ 뒤로
+  if (held.has("ArrowLeft")) a += ANG;  // ← 왼쪽으로 회전 (반시계 = +)
+  if (held.has("ArrowRight")) a -= ANG;  // → 오른쪽으로 회전
+  return [l, a];  // 결과
+}
+function post(path, body) {  // 서버에 POST (실패하면 안내)
+  return fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+    .then(r => { if (!r.ok) r.json().then(j => msg.textContent = "⚠️ " + j.detail); })  // 409(Off) 등 이유 표시
+    .catch(() => msg.textContent = "⚠️ 서버에 연결할 수 없어요");  // 서버 꺼짐
+}
+function highlight() {  // 누르고 있는 버튼 색칠
+  document.querySelectorAll("button[data-k]").forEach(b => b.classList.toggle("on", held.has(b.dataset.k)));
+}
+function send() {  // 지금 속도 보내기 (서버는 0.5초만 유효하게 보고, 끊기면 자동 정지)
+  const [l, a] = velocity();  // 속도 계산
+  post(`/robots/${RID}/cmd_vel`, { linear: l, angular: a });  // 보내기
+  msg.textContent = `직진 ${l.toFixed(2)} m/s · 회전 ${a.toFixed(2)} rad/s`;  // 현재 값 표시
+}
+function stop() {  // 즉시 정지
+  held.clear(); highlight();  // 누른 키 모두 해제
+  clearInterval(timer); timer = null;  // 반복 전송 중지
+  post(`/robots/${RID}/stop`, {});  // 정지 명령
+  if (ENABLED) msg.textContent = "■ 정지";  // 안내
+}
+let timer = null;  // 누르는 동안 0.15초마다 다시 보내는 타이머
+function press(k) {  // 키 · 버튼 누름
+  if (!ENABLED) return;  // Off 면 무시
+  held.add(k); highlight(); send();  // 바로 한 번 보내고
+  if (!timer) timer = setInterval(() => { if (held.size) send(); }, 150);  // 누르는 동안 계속 (서버 안전장치 0.5초보다 짧게)
+}
+let shooting = false;  // 스크린샷 요청 중이면 true (끝나기 전에 또 누르면 무시)
+function screenshot() {  // Space: 카메라 화면만 저장 (라이다 · 글자줄 없이, YOLO 학습용)
+  if (shooting) return;  // 이전 요청이 아직 안 끝났으면 무시
+  shooting = true;  // 요청 시작
+  msg.textContent = "📸 찍는 중...";  // 안내
+  fetch(API + `/robots/${RID}/screenshot?camera_only=true`, { method: "POST" })  // 서버가 핑키 카메라 사진 1장을 받아 저장
+    .then(r => r.json().then(j => msg.textContent = r.ok ? "📸 저장 → " + j.path.split("/").pop() : "⚠️ " + j.detail))  // 성공: 파일 이름, 실패: 이유
+    .catch(() => msg.textContent = "⚠️ 서버에 연결할 수 없어요")  // 서버 꺼짐
+    .finally(() => shooting = false);  // 성공 · 실패 상관없이 다음 요청 가능
+}
+function release(k) {  // 키 · 버튼 뗌
+  held.delete(k); highlight();  // 해제
+  if (held.size === 0) stop(); else send();  // 다 뗐으면 정지, 아직 누른 키가 있으면 그 속도로
+}
+
+document.querySelectorAll("button[data-k]").forEach(b => {  // 화면 방향 버튼 (마우스 · 터치)
+  b.addEventListener("pointerdown", e => { e.preventDefault(); b.setPointerCapture(e.pointerId); press(b.dataset.k); });  // 누름
+  b.addEventListener("pointerup", () => release(b.dataset.k));  // 뗌
+  b.addEventListener("pointercancel", () => release(b.dataset.k));  // 터치 취소 등
+});
+document.getElementById("stop").addEventListener("click", stop);  // 가운데 ■ 정지
+
+function typing(e) {  // 글자 입력칸 · 슬라이더에서 누른 키는 조작으로 쓰지 않음
+  const t = e.target;
+  return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable || t.getAttribute("role") === "slider");
+}
+function keydown(e) {  // 키 누름
+  if (doc !== document && !(window.frameElement && window.frameElement.isConnected)) return cleanup();  // 이 패드가 화면에서 사라졌으면 (탭 이동) 정리
+  if (typing(e)) return;  // 입력 중이면 무시
+  if (KEYS.includes(e.key)) { e.preventDefault(); if (!e.repeat) press(e.key); }  // 방향키 (preventDefault: 페이지 스크롤 막기, repeat: 길게 눌러 생기는 반복은 무시)
+  else if (e.key === " ") { e.preventDefault(); if (!e.repeat) screenshot(); }  // Space = 카메라 스크린샷 (길게 눌러도 1장, 멈추기는 키를 떼거나 ■)
+}
+function keyup(e) {  // 키 뗌
+  if (KEYS.includes(e.key)) { e.preventDefault(); release(e.key); }
+}
+
+// 키보드는 대시보드 전체에서 받기: 이 패드는 iframe 안에 있어서, 바깥(부모) 문서에 키 이벤트를 붙임
+let doc = document;  // 기본: 이 iframe
+try { doc = window.parent.document; doc.body; } catch (err) { doc = document; }  // 부모 문서에 접근되면 그걸 사용
+const win = doc.defaultView || window;  // 부모 창
+function cleanup() {  // 부모에 붙인 키 이벤트 떼기
+  if (win.__hotpinkyKeys) {
+    doc.removeEventListener("keydown", win.__hotpinkyKeys[0], true);
+    doc.removeEventListener("keyup", win.__hotpinkyKeys[1], true);
+    win.__hotpinkyKeys = null;
+  }
+}
+cleanup();  // 예전 패드(다시 그리기 전) 가 붙인 것 먼저 떼기 → 한 번에 하나만
+if (ENABLED) {  // On 일 때만 키보드 사용
+  win.__hotpinkyKeys = [keydown, keyup];  // 나중에 뗄 수 있게 기억
+  doc.addEventListener("keydown", keydown, true);  // 대시보드 어디서든 방향키
+  doc.addEventListener("keyup", keyup, true);
+  if (doc !== document) { document.addEventListener("keydown", keydown); document.addEventListener("keyup", keyup); }  // 패드를 클릭해서 iframe 에 포커스가 있을 때도
+}
+window.addEventListener("pagehide", () => { if (held.size) stop(); cleanup(); });  // 패드가 없어질 때 정지 + 정리
+win.addEventListener("blur", () => { if (held.size) stop(); });  // 다른 창으로 가면 (키를 뗀 걸 못 받을 수 있어서) 정지
+</script>

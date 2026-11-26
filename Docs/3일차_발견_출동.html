@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HotPinky-119 · 3일차</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFF6FA;
+    --surface: #FFFFFF;
+    --surface-2: #FFE4EF;
+    --border: #F7B9D3;
+    --text: #4A2C3B;
+    --muted: #8A6676;
+    --accent: #FF4F9A;
+    --accent-soft: #FFD3E6;
+    --danger: #D93A4A;
+    --danger-soft: #FDE7EA;
+    --ok: #2E8B57;
+    --ok-soft: #E6F5EC;
+    --code-bg: #FBEFF4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1E1419; --surface: #2A1C23; --surface-2: #3A2430; --border: #6B3A52;
+      --text: #F6E6EE; --muted: #C9A9B8; --accent: #FF7AB6; --accent-soft: #4A2639;
+      --danger: #FF7A86; --danger-soft: #3D1E24; --ok: #6FD39B; --ok-soft: #1E3328; --code-bg: #33212B;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1E1419; --surface: #2A1C23; --surface-2: #3A2430; --border: #6B3A52;
+    --text: #F6E6EE; --muted: #C9A9B8; --accent: #FF7AB6; --accent-soft: #4A2639;
+    --danger: #FF7A86; --danger-soft: #3D1E24; --ok: #6FD39B; --ok-soft: #1E3328; --code-bg: #33212B;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Gowun Dodum", "Noto Sans KR", system-ui, sans-serif;
+    font-size: 16px; line-height: 1.75;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 40px 16px 80px; }
+  h1, h2, h3 { font-family: "Jua", "Gowun Dodum", sans-serif; font-weight: 400; line-height: 1.3; }
+  h1 { font-size: 2.6rem; margin: 0; }
+  h2 { font-size: 1.7rem; margin: 56px 0 16px; padding-bottom: 8px; border-bottom: 3px dotted var(--border); }
+  h3 { font-size: 1.25rem; margin: 28px 0 10px; }
+  a { color: var(--accent); }
+  .hero {
+    background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+    border: 2px solid var(--border); border-radius: 28px; padding: 32px 28px;
+  }
+  .badge {
+    display: inline-block; background: var(--accent); color: #fff; border-radius: 999px;
+    padding: 2px 14px; font-family: "Jua", sans-serif; font-size: 1rem; margin-bottom: 10px;
+  }
+  .hero p { margin: 10px 0 0; color: var(--muted); }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .meta span { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 2px 12px; font-size: .9rem; }
+  nav.toc {
+    margin-top: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 16px 22px;
+  }
+  nav.toc ol { margin: 6px 0 0; padding-left: 22px; columns: 2; column-gap: 32px; }
+  @media (max-width: 640px) { nav.toc ol { columns: 1; } h1 { font-size: 2rem; } }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px 22px; margin: 14px 0;
+  }
+  .flow {
+    display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 10px; align-items: center; text-align: center; margin: 18px 0;
+  }
+  .flow .node { background: var(--surface); border: 2px solid var(--border); border-radius: 18px; padding: 12px 8px; }
+  .flow .node b { font-family: "Jua", sans-serif; font-weight: 400; font-size: 1.1rem; display: block; }
+  .flow .node small { color: var(--muted); }
+  .flow .arrow { color: var(--accent); font-size: 1.4rem; }
+  @media (max-width: 640px) { .flow { grid-template-columns: 1fr; } .flow .arrow { transform: rotate(90deg); } }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 12px 0; font-size: .95rem;
+          border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  th, td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+  th { background: var(--accent-soft); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  td code, li code, p code { background: var(--code-bg); border-radius: 6px; padding: 1px 6px; font-size: .88em; }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
+    overflow-x: auto; font-size: .88rem; line-height: 1.6;
+  }
+  code, pre { font-family: "DejaVu Sans Mono", ui-monospace, monospace; }
+  .table-scroll { overflow-x: auto; }
+  .callout { border-radius: 16px; padding: 14px 18px; margin: 14px 0; border: 1px solid; }
+  .callout.warn { background: var(--danger-soft); border-color: var(--danger); }
+  .callout.warn b { color: var(--danger); }
+  .callout.ok { background: var(--ok-soft); border-color: var(--ok); }
+  .callout.ok b { color: var(--ok); }
+  .timeline { list-style: none; padding: 0; margin: 0; }
+  .timeline li { position: relative; padding: 0 0 18px 30px; border-left: 3px solid var(--border); margin-left: 8px; }
+  .timeline li::before {
+    content: ""; position: absolute; left: -9px; top: 6px; width: 15px; height: 15px; border-radius: 50%;
+    background: var(--accent); border: 3px solid var(--bg);
+  }
+  .timeline .t { font-family: "Jua", sans-serif; color: var(--accent); }
+  .timeline .h { font-family: "DejaVu Sans Mono", monospace; font-size: .8rem; color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+  footer { margin-top: 64px; text-align: center; color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <span class="badge">3일차</span>
+  <h1>🚨 발견 → 🚒 출동</h1>
+  <p>🔍 <b>pinky1</b> 이 경기장을 돌며 <b>화재 · 요구조자</b>를 찾아 관제 지도에 찍고,
+     🚒 <b>pinky2</b> 가 <b>가까운 곳부터 반시계 방향</b>으로 찾아가 카메라로 확인한 뒤
+     안내 음성을 내고 <b>30초</b> 조치하고 다음 지점으로 이동한다.</p>
+  <div class="meta">
+    <span>📅 2026-11-25</span>
+    <span>FastAPI · ROS 2 Jazzy · Nav2 · slam_toolbox</span>
+    <span>YOLO (fire_v1 · emergency_v1)</span>
+    <span>Streamlit</span>
+    <span>MuJoCo 시뮬레이션</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <b>목차</b>
+  <ol>
+    <li><a href="#goal">목표</a></li>
+    <li><a href="#arch">시스템 구성</a></li>
+    <li><a href="#run">프로젝트 실행 흐름</a></li>
+    <li><a href="#detect">구현 ① 발견 (감지 서버)</a></li>
+    <li><a href="#locate">구현 ② 지도 좌표 계산 · 등록</a></li>
+    <li><a href="#order">구현 ③ 출동 순서</a></li>
+    <li><a href="#act">구현 ④ 도착 조치</a></li>
+    <li><a href="#ui">구현 ⑤ 대시보드</a></li>
+    <li><a href="#dev">개발 과정</a></li>
+    <li><a href="#ref">API · 파일 · 설정값</a></li>
+  </ol>
+</nav>
+
+<!-- ================================================================== -->
+<h2 id="goal">1. 목표</h2>
+<div class="table-scroll">
+<table>
+  <tr><th>#</th><th>요구사항</th><th>구현 방식</th></tr>
+  <tr><td>1</td><td>pinky1 이 맵을 돌면서 요구조자 · 화재를 발견하면 그 위치를 포인트로 잡는다</td><td>감지 서버가 pinky1 카메라를 계속 YOLO 로 보고, 3장 연속 보이면 관제 서버에 보고 → 로봇 위치 · 방향 · 라이다 거리로 지도 좌표 계산</td></tr>
+  <tr><td>2</td><td>포인트를 관제 지도 화면으로 전송</td><td>관제 서버가 발견 지점을 저장하고 지도 그림에 표시 (화재 ◆ · 요구조자 ⊕)</td></tr>
+  <tr><td>3</td><td>pinky2 는 가까운 곳부터 반시계 방향 순서로 각 포인트로 간다</td><td>출동 위치를 기준점으로 첫 지점 = 가장 가까운 곳, 이후 = 기준점에서 본 각도가 반시계로 가장 조금 돌아간 곳</td></tr>
+  <tr><td>4</td><td>요구조자가 있으면 "요구조자 발견! 조치하겠습니다."</td><td>도착 후 pinky2 카메라 YOLO 로 <code>Emergency</code> 확인 → 노트북 스피커 재생</td></tr>
+  <tr><td>5</td><td>화재가 있으면 "화재상황 발견! 지금부터 화재 진압하겠습니다"</td><td>도착 후 YOLO 로 <code>fire</code> 확인 → 노트북 스피커 재생</td></tr>
+  <tr><td>6</td><td>음성 출력 30초 후 다음 포인트로 이동</td><td>포인트 상태 <code>acting</code> 에서 "음성이 끝난 시각 + 30초" 까지 대기 후 다음 포인트 전송</td></tr>
+</table>
+</div>
+
+<!-- ================================================================== -->
+<h2 id="arch">2. 시스템 구성</h2>
+<div class="flow">
+  <div class="node"><b>🔍 pinky1</b><small>ROS 도메인 3<br>SLAM · 카메라 · 라이다</small></div>
+  <div class="arrow">⇄</div>
+  <div class="node"><b>🖥 관제 서버 :8000</b><small>FastAPI + 로봇별 ROS2 노드<br>발견 지점 · 포인트 · 음성</small></div>
+  <div class="arrow">⇄</div>
+  <div class="node"><b>🚒 pinky2</b><small>ROS 도메인 0<br>위치 추정(AMCL) · Nav2</small></div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <h3>🧠 감지 서버 :8001</h3>
+    <p>YOLO 모델 2개 (<code>emergency_v1.pt</code>: Emergency · Normal, <code>fire_v1.pt</code>: fire) 로 로봇 카메라 영상을 감지.
+       pinky1 발견을 관제 서버에 <b>자동 보고</b>, pinky2 도착 때는 관제 서버가 결과를 <b>조회</b>.</p>
+  </div>
+  <div class="card">
+    <h3>📊 대시보드 :8501</h3>
+    <p>Streamlit. 지도 · 카메라 · 발견 목록 표시, 🚒 출동 · 🧹 지우기 · 📍 자동 보고 스위치.
+       관제 서버 API 만 호출한다.</p>
+  </div>
+</div>
+<p>관제 서버는 서버 하나 안에서 로봇마다 자기 도메인의 ROS2 노드(<code>CameraBridge</code>)를 띄워 <code>/odom</code> · <code>/scan</code> · <code>/map</code> · <code>/tf</code> 를 받고,
+   Nav2 <code>navigate_to_pose</code> 액션으로 목표를 보낸다.</p>
+
+<!-- ================================================================== -->
+<h2 id="run">3. 프로젝트 실행 흐름</h2>
+<ul class="timeline">
+  <li><span class="t">① 켜기</span><br><code>./start_all.sh</code> (시뮬레이션은 <code>--sim</code>) → 관제 서버 · 감지 서버 · 대시보드 + 로봇 bringup 확인</li>
+  <li><span class="t">② pinky1 탐색</span><br>SLAM 을 켜고 🤖 자율 탐색(프론티어) 또는 🎮 수동 조작으로 경기장을 돈다. 감지 서버는 pinky1 영상을 계속 감지한다.</li>
+  <li><span class="t">③ 자동 발견 · 지도 표시</span><br>화재 · 요구조자가 3장 연속 보이면 <code>POST /robots/pinky1/sightings</code> → 관제 서버가 지도 좌표를 계산해 등록 → 대시보드 지도에 ◆ / ⊕</li>
+  <li><span class="t">④ 지도 저장</span><br>💾 지도 저장 → <code>data/maps/&lt;이름&gt;.pgm · .yaml</code></li>
+  <li><span class="t">⑤ pinky2 준비</span><br>같은 지도로 위치 추정(map_server + AMCL) → 📍 시작 위치 찍기 → Nav2 켜기. 같은 지도라서 pinky1 이 찍은 좌표를 그대로 쓸 수 있다.</li>
+  <li><span class="t">⑥ 🚒 출동</span><br>발견 지점을 모두 pinky2 포인트로 추가 → 가까운 곳부터 반시계 순서로 Nav2 이동</li>
+  <li><span class="t">⑦ 도착 조치</span><br>pinky2 카메라로 확인 → 안내 음성 → 30초 대기 → 다음 포인트. 출동 중 새로 발견된 곳도 순서 안에 들어간다.</li>
+  <li><span class="t">⑧ 완료</span><br>모든 포인트가 끝나면 기준점 초기화. 다시 하려면 🧹 발견 지점 지우기.</li>
+</ul>
+
+<!-- ================================================================== -->
+<h2 id="detect">4. 구현 ① 발견 (감지 서버 <code>detector/detector.py</code>)</h2>
+<div class="card">
+  <h3>항상 감지</h3>
+  <p>로봇마다 <code>Worker</code> 스레드가 영상 읽기 → YOLO → 결과 보관을 반복한다. 원래는 누가 화면을 볼 때만 돌았지만,
+     <code>AUTO_REPORT_ROBOTS=pinky1</code> 인 로봇은 서버를 켜자마자 시작해서 <b>보는 사람이 없어도 계속</b> 감지한다.</p>
+  <h3>최신 장면만 처리</h3>
+  <p>카메라 MJPEG 은 초당 15장 이상, YOLO 는 초당 1~3장이라 한 장씩 읽으면 장면이 밀린다.
+     그래서 <b>읽기 스레드</b>가 쉬지 않고 읽어 가장 최근 장면 1장만 <code>self.latest</code> 에 덮어쓰고, 감지 스레드는 그것만 꺼내 처리한다.</p>
+  <h3>보고 조건</h3>
+  <ul>
+    <li>종류별 연속 장 수: <code>fire</code> → 화재, <code>Emergency</code> → 요구조자</li>
+    <li><b>3장 연속</b> 보이고 마지막 보고 후 1초가 지났으면 보고 (같은 것은 서버가 합침)</li>
+    <li>가장 확실한 박스의 가운데 x 로 <b>물체 방향</b> 계산:</li>
+  </ul>
+<pre>bearing = (0.5 - 박스가운데x / 화면너비) × 카메라시야각(62°)   # 가운데 0, 왼쪽 +</pre>
+  <p>보내는 내용: <code>{"kind": "fire", "confidence": 0.9, "bearing": 0.12}</code></p>
+</div>
+
+<!-- ================================================================== -->
+<h2 id="locate">5. 구현 ② 지도 좌표 계산 · 등록 (<code>app/main.py</code>)</h2>
+<div class="card">
+  <h3>위치 계산</h3>
+<pre>로봇 위치 (x, y, θ)  = SLAM 의 map→odom + /odom
+물체 방향           = θ + bearing
+거리 d              = 그 방향의 라이다 거리 (±3.4° 가운데값)
+                      모르거나 1.2 m 보다 멀면 0.5 m
+물체 위치           = (x + d·cosφ, y + d·sinφ)
+본 자리 (view)      = (x, y, 물체 방향)</pre>
+  <p><b>본 자리(view)</b>는 pinky2 가 찾아갈 곳이다. 물체 자리는 장애물이라 Nav2 목표가 될 수 없지만,
+     pinky1 이 서 있던 자리는 이미 지나간 빈 곳이고, 그 방향으로 서면 카메라에 같은 장면이 보인다.</p>
+  <h3>회전 중 보고 제외</h3>
+  <p>카메라 장면은 로봇 위치보다 조금 늦게 도착한다. 회전 중이면 방향이 어긋나므로,
+     <code>/odom</code> 기록으로 <b>최근 1초 동안 0.15 rad 넘게 돌았으면</b> 그 보고는 건너뛴다 (직진은 허용).</p>
+  <h3>합치기</h3>
+  <p>같은 종류이고 0.5 m 안이면 같은 지점으로 보고 <code>seen_count</code> +1. 더 높은 신뢰도로 보이면 그때의 view 로 바꾼다
+     (가장 잘 보인 자리로 pinky2 가 감). 끝난 지점도 합치기 대상이라 같은 자리가 계속 새로 생기지 않는다.</p>
+  <h3>지도 표시</h3>
+  <p>발견 지점이 바뀔 때마다 모든 로봇 노드의 <code>markers</code> 에 넘기고, 지도 그림을 그릴 때
+     화재 = 주황 마름모, 요구조자 = 빨강 원 + 흰 십자, 끝난 곳 = 회색으로 그린다.</p>
+</div>
+
+<!-- ================================================================== -->
+<h2 id="order">6. 구현 ③ 출동 순서 (<code>ros_bridge.pick_next_point</code>)</h2>
+<div class="card">
+  <p>포인트는 출동 중에도 추가될 수 있어서 한 번에 정렬하지 않고, <b>다음 포인트를 고를 때마다</b> 아래 규칙을 적용한다.</p>
+<pre>출동 시작 (기준점이 없을 때)
+    기준점 C = 지금 pinky2 위치
+    다음     = C 에서 가장 가까운 포인트
+출동 중
+    각 포인트의 각도 a = atan2(y - Cy, x - Cx)
+    다음     = (a - 방금 간 포인트의 각도) mod 2π 가 가장 작은 포인트   # 반시계로 가장 조금
+대기 포인트가 없으면 → 기준점 초기화</pre>
+  <p>예: pinky2 가 (0, 0) 에서 출발, 포인트 (1,0) (0,1) (-1,0) (0,-1) (0.3,0.3)
+     → <b>(0.3,0.3)</b> 가장 가까움 → (0,1) → (-1,0) → (0,-1) → (1,0)</p>
+  <p>Nav2 로 보낼 때 도착 방향은 포인트의 <code>theta</code> (pinky1 이 바라보던 방향). 손으로 찍은 포인트는 가는 방향 그대로.</p>
+</div>
+
+<!-- ================================================================== -->
+<h2 id="act">7. 구현 ④ 도착 조치</h2>
+<div class="card">
+  <h3>포인트 상태 (0.5초마다 <code>on_point_timer</code>)</h3>
+  <p><code>waiting</code> ⏳ → <code>going</code> 🟡 → <code>acting</code> 🗣 → <code>done</code> ✅ / <code>failed</code> ❌</p>
+  <ul>
+    <li><code>going</code> 에서 Nav2 결과가 도착(succeeded)이면 <code>acting</code> 으로 바꾸고 관제 서버에 "arrived" 알림</li>
+    <li><code>acting</code> 동안은 <code>act_until</code> 이 정해지고 그 시각이 지날 때까지 다음 포인트를 보내지 않음</li>
+    <li>ROS 콜백이 멈추지 않도록 알림은 자물쇠를 푼 뒤 보내고, 조치는 별도 스레드에서 실행</li>
+  </ul>
+  <h3>조치 순서 (<code>act_on_arrival</code>)</h3>
+  <ol>
+    <li>발견 지점 상태 → 조치 중</li>
+    <li>감지 서버 <code>GET /robots/pinky2/detections</code> 를 0.5초마다 최대 6초 조회, 두 번 이상 보이면 확정
+        (감지 서버를 쓸 수 없으면 pinky1 이 본 종류를 사용)</li>
+    <li>본 것마다 안내 음성 재생 (요구조자 먼저, 재생이 끝날 때까지 기다림)</li>
+    <li><code>finish_point(id, 30초)</code> → 30초 뒤 <code>done</code> → 다음 포인트. 아무것도 안 보이면 0초 (바로 다음)</li>
+    <li>발견 지점 상태 → 완료 (확인했으면) / 실패</li>
+  </ol>
+  <h3>음성 (<code>app/voice.py</code>)</h3>
+  <p>문장이 2개로 정해져 있어서 gTTS 로 mp3 를 미리 만들어 <code>app/voice/person.mp3 · fire.mp3</code> 로 저장소에 포함.
+     재생은 GStreamer <code>gst-launch-1.0 playbin</code> (노트북 기본 스피커), 없으면 <code>spd-say</code> 로 글자를 직접 읽음.
+     자물쇠로 두 소리가 겹치지 않게 한다.</p>
+</div>
+
+<!-- ================================================================== -->
+<h2 id="ui">8. 구현 ⑤ 대시보드 (<code>dashboard/app.py</code>)</h2>
+<div class="table-scroll">
+<table>
+  <tr><th>위치</th><th>추가한 것</th></tr>
+  <tr><td>🏠 전체 탭</td><td>🚨 전체 발견 지점 (화재 · 요구조자) 표 + <b>🚒 pinky2 출동</b> · <b>🧹 발견 지점 지우기</b></td></tr>
+  <tr><td>pinky1 카메라 아래</td><td><b>📍 자동 보고</b> 스위치 + 마지막 보고 결과 (예: <code>#2 fire (0.81, -0.32) · 5번 봄</code>)</td></tr>
+  <tr><td>pinky2 지도 아래</td><td><b>🚒 출동</b> 버튼, 포인트 줄 (예: <code>1🔥 ✅ 도착 · 2🆘 🗣 조치 중</code>), "N초 뒤 다음 포인트"</td></tr>
+  <tr><td>지도 그림</td><td>주황 ◆ 화재 · 빨강 ⊕ 요구조자 · 보라 동그라미 = 조치 중 포인트</td></tr>
+  <tr><td>발견 표</td><td>종류 칸, 종류별 상태 글자 (화재: 진화 중 · 진화 완료 / 요구조자: 조치 중 · 조치 완료)</td></tr>
+</table>
+</div>
+
+<!-- ================================================================== -->
+<h2 id="dev">9. 개발 과정</h2>
+<ul class="timeline">
+  <li><span class="t">설계</span><br>요구사항 6개를 기존 구조(감지 서버 · 관제 서버 · 포인트 큐 · 대시보드)에 맞춰 나눔.
+      정한 것: 음성은 노트북 스피커, 반시계 기준점은 출동 시작 위치, pinky2 는 물체가 아닌 "본 자리 · 방향"으로 이동</li>
+  <li><span class="t">출동 순서</span> <span class="h">990a97c</span><br>기존 "찍은 순서대로" 포인트 큐에 <code>pick_next_point</code> 추가 → 가까운 곳 → 반시계</li>
+  <li><span class="t">데이터 모델</span><br>발견 지점에 <code>kind</code>(fire · person) · <code>view</code>(본 자리) 추가, 감지 서버 보고용 <code>Sighting</code></li>
+  <li><span class="t">도착 조치</span><br>포인트에 <code>acting</code> 상태 · 도착 알림 콜백 · <code>finish_point</code>, 관제 서버에 확인 → 음성 → 30초</li>
+  <li><span class="t">자동 발견</span><br>감지 서버 자동 보고 (연속 3장, 방향 계산), 관제 서버 <code>/sightings</code> (위치 · 라이다 거리 · 합치기)</li>
+  <li><span class="t">대시보드</span> <span class="h">7666dc4</span><br>출동 · 지우기 · 자동 보고 스위치, 지도 표시, 조치 남은 시간</li>
+  <li><span class="t">시뮬레이션 연동</span> <span class="h">d8f73e2</span><br>MuJoCo 에서 SLAM · Nav2 를 PC 에서 직접 켜고 관제 서버와 연동.
+      최신 장면만 처리하는 읽기 스레드, 회전 중 보고 제외, 끝난 지점 합치기, 시뮬레이션 모드의 Nav2 준비 확인 추가</li>
+  <li><span class="t">시뮬레이션 확인</span><br>촛불 2개 → 발견 2건 자동 등록, pinky2 가 가까운 곳부터 반시계로 두 지점에 도착</li>
+</ul>
+
+<!-- ================================================================== -->
+<h2 id="ref">10. API · 파일 · 설정값</h2>
+<h3>새 API</h3>
+<div class="table-scroll">
+<table>
+  <tr><th>서버</th><th>엔드포인트</th><th>설명</th></tr>
+  <tr><td>관제 :8000</td><td><code>POST /fires</code></td><td>발견 보고 (<code>kind</code>: fire · person, <code>view</code> 선택)</td></tr>
+  <tr><td>관제 :8000</td><td><code>POST /robots/{id}/sightings</code></td><td>감지 서버의 발견 보고 → 지도 좌표 계산 · 등록</td></tr>
+  <tr><td>관제 :8000</td><td><code>POST /robots/{id}/dispatch</code></td><td>출동: 아직 안 맡은 발견 지점을 모두 포인트로</td></tr>
+  <tr><td>관제 :8000</td><td><code>DELETE /fires</code></td><td>발견 지점 모두 지우기 + 출동 로봇 정지</td></tr>
+  <tr><td>관제 :8000</td><td><code>GET/POST/DELETE /robots/{id}/points</code></td><td>포인트 목록 (<code>kind</code> · <code>result</code> · <code>act_left</code>) · 추가 · 지우기</td></tr>
+  <tr><td>감지 :8001</td><td><code>POST /robots/{id}/report</code></td><td>자동 보고 켜기/끄기</td></tr>
+  <tr><td>감지 :8001</td><td><code>GET /robots/{id}/detections</code></td><td>감지 결과 + <code>auto_report</code> · <code>report_note</code></td></tr>
+</table>
+</div>
+<h3>바꾼 파일</h3>
+<div class="table-scroll">
+<table>
+  <tr><th>파일</th><th>역할</th></tr>
+  <tr><td><code>app/models.py</code></td><td><code>IncidentKind</code>, 발견 지점 <code>kind</code> · <code>view</code>, <code>Sighting</code></td></tr>
+  <tr><td><code>app/ros_bridge.py</code></td><td>출동 순서, 포인트 상태 · 조치 대기, 지도 표시, 라이다 거리, 회전 판단</td></tr>
+  <tr><td><code>app/main.py</code></td><td>발견 등록 · 합치기, 위치 계산, 출동, 도착 조치</td></tr>
+  <tr><td><code>app/voice.py</code>, <code>app/voice/*.mp3</code></td><td>안내 음성</td></tr>
+  <tr><td><code>detector/detector.py</code></td><td>자동 보고, 최신 장면 읽기 스레드</td></tr>
+  <tr><td><code>dashboard/app.py</code></td><td>출동 · 지우기 · 자동 보고 UI, 발견 표시</td></tr>
+</table>
+</div>
+<h3>설정값 (환경변수)</h3>
+<div class="table-scroll">
+<table>
+  <tr><th>서버</th><th>이름</th><th>기본값</th><th>뜻</th></tr>
+  <tr><td>관제</td><td><code>ACT_SECONDS</code></td><td>30</td><td>음성 후 대기 시간 [초]</td></tr>
+  <tr><td>관제</td><td><code>CHECK_SECONDS</code></td><td>6</td><td>도착 후 카메라 확인 최대 시간 [초]</td></tr>
+  <tr><td>관제</td><td><code>REPORT_AHEAD</code> · <code>REPORT_MAX</code></td><td>0.5 · 1.2</td><td>라이다 거리를 모를 때 거리 · 믿을 수 있는 최대 거리 [m]</td></tr>
+  <tr><td>감지</td><td><code>AUTO_REPORT_ROBOTS</code></td><td>pinky1</td><td>자동 보고할 로봇</td></tr>
+  <tr><td>감지</td><td><code>REPORT_STREAK</code> · <code>REPORT_INTERVAL</code></td><td>3 · 1.0</td><td>연속 장 수 · 같은 종류 보고 간격 [초]</td></tr>
+  <tr><td>감지</td><td><code>CAMERA_HFOV</code></td><td>62</td><td>카메라 가로 시야각 [°]</td></tr>
+  <tr><td>공통</td><td><code>PERSON_LABELS</code> · <code>FIRE_LABELS</code></td><td>Emergency · fire</td><td>요구조자 · 화재로 볼 YOLO 이름표</td></tr>
+</table>
+</div>
+
+<footer>HotPinky-119 🚒 · 3일차 (2026-11-25)</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>핑키2 바퀴 문제 해결</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFF6FA;
+    --surface: #FFFFFF;
+    --surface-2: #FFE4EF;
+    --border: #F7B9D3;
+    --text: #4A2C3B;
+    --muted: #8A6676;
+    --accent: #FF4F9A;
+    --accent-soft: #FFD3E6;
+    --danger: #D93A4A;
+    --danger-soft: #FDE7EA;
+    --ok: #2E8B57;
+    --ok-soft: #E6F5EC;
+    --code-bg: #FBEFF4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1E1419; --surface: #2A1C23; --surface-2: #3A2430; --border: #6B3A52;
+      --text: #F6E6EE; --muted: #C9A9B8; --accent: #FF7AB6; --accent-soft: #4A2639;
+      --danger: #FF7A86; --danger-soft: #3D1E24; --ok: #6FD39B; --ok-soft: #1E3328; --code-bg: #33212B;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1E1419; --surface: #2A1C23; --surface-2: #3A2430; --border: #6B3A52;
+    --text: #F6E6EE; --muted: #C9A9B8; --accent: #FF7AB6; --accent-soft: #4A2639;
+    --danger: #FF7A86; --danger-soft: #3D1E24; --ok: #6FD39B; --ok-soft: #1E3328; --code-bg: #33212B;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Gowun Dodum", "Noto Sans KR", system-ui, sans-serif;
+    font-size: 16px; line-height: 1.75;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 40px 16px 80px; }
+  h1, h2, h3 { font-family: "Jua", "Gowun Dodum", sans-serif; font-weight: 400; line-height: 1.3; }
+  h1 { font-size: 2.6rem; margin: 0; }
+  h2 { font-size: 1.7rem; margin: 56px 0 16px; padding-bottom: 8px; border-bottom: 3px dotted var(--border); }
+  h3 { font-size: 1.25rem; margin: 28px 0 10px; }
+  a { color: var(--accent); }
+  .hero {
+    background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+    border: 2px solid var(--border); border-radius: 28px; padding: 32px 28px;
+  }
+  .badge {
+    display: inline-block; background: var(--accent); color: #fff; border-radius: 999px;
+    padding: 2px 14px; font-family: "Jua", sans-serif; font-size: 1rem; margin-bottom: 10px;
+  }
+  .hero p { margin: 10px 0 0; color: var(--muted); }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .meta span { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 2px 12px; font-size: .9rem; }
+  nav.toc {
+    margin-top: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 16px 22px;
+  }
+  nav.toc ol { margin: 6px 0 0; padding-left: 22px; columns: 2; column-gap: 32px; }
+  @media (max-width: 640px) { nav.toc ol { columns: 1; } h1 { font-size: 2rem; } }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px 22px; margin: 14px 0;
+  }
+  .flow {
+    display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 10px; align-items: center; text-align: center; margin: 18px 0;
+  }
+  .flow .node { background: var(--surface); border: 2px solid var(--border); border-radius: 18px; padding: 12px 8px; }
+  .flow .node b { font-family: "Jua", sans-serif; font-weight: 400; font-size: 1.1rem; display: block; }
+  .flow .node small { color: var(--muted); }
+  .flow .arrow { color: var(--accent); font-size: 1.4rem; }
+  @media (max-width: 640px) { .flow { grid-template-columns: 1fr; } .flow .arrow { transform: rotate(90deg); } }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 12px 0; font-size: .95rem;
+          border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  th, td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+  th { background: var(--accent-soft); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  td code, li code, p code { background: var(--code-bg); border-radius: 6px; padding: 1px 6px; font-size: .88em; }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
+    overflow-x: auto; font-size: .88rem; line-height: 1.6;
+  }
+  code, pre { font-family: "DejaVu Sans Mono", ui-monospace, monospace; }
+  .table-scroll { overflow-x: auto; }
+  .callout { border-radius: 16px; padding: 14px 18px; margin: 14px 0; border: 1px solid; }
+  .callout.warn { background: var(--danger-soft); border-color: var(--danger); }
+  .callout.warn b { color: var(--danger); }
+  .callout.ok { background: var(--ok-soft); border-color: var(--ok); }
+  .callout.ok b { color: var(--ok); }
+  .timeline { list-style: none; padding: 0; margin: 0; }
+  .timeline li { position: relative; padding: 0 0 18px 30px; border-left: 3px solid var(--border); margin-left: 8px; }
+  .timeline li::before {
+    content: ""; position: absolute; left: -9px; top: 6px; width: 15px; height: 15px; border-radius: 50%;
+    background: var(--accent); border: 3px solid var(--bg);
+  }
+  .timeline .t { font-family: "Jua", sans-serif; color: var(--accent); }
+  .timeline .h { font-family: "DejaVu Sans Mono", monospace; font-size: .8rem; color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+  footer { margin-top: 64px; text-align: center; color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <span class="badge">문제 해결 기록</span>
+  <h1>핑키2 바퀴가 안 움직임 🛞 → DDS 통일</h1>
+  <p>PC 에서 보낸 속도 명령이 핑키2 바퀴까지 가지 않던 문제를 찾아서, 두 로봇을 같은 통신 방식(CycloneDDS)으로 맞춘 기록입니다.</p>
+  <div class="meta">
+    <span>📅 2026-11-23</span>
+    <span>🤖 pinky1 · pinky2</span>
+    <span>📡 Wi-Fi fastcampus_13F</span>
+    <span>✅ 해결</span>
+  </div>
+  <nav class="toc">
+    <b>목차</b>
+    <ol>
+      <li><a href="#summary">한눈에 보기</a></li>
+      <li><a href="#symptom">증상</a></li>
+      <li><a href="#diagnosis">진단 과정</a></li>
+      <li><a href="#cause">원인</a></li>
+      <li><a href="#fix">해결: DDS 통일</a></li>
+      <li><a href="#result">결과</a></li>
+      <li><a href="#mistake">실수와 교훈</a></li>
+      <li><a href="#terms">배운 용어</a></li>
+      <li><a href="#check">점검 명령 모음</a></li>
+      <li><a href="#next">앞으로 주의할 점</a></li>
+    </ol>
+  </nav>
+</header>
+
+<h2 id="summary">1. 한눈에 보기</h2>
+<div class="table-scroll">
+<table>
+  <tr><th>항목</th><th>내용</th></tr>
+  <tr><td>증상</td><td>대시보드 · API 로 속도 명령을 보내도 <b>핑키2 바퀴가 안 돎</b> (pinky1 은 정상)</td></tr>
+  <tr><td>원인</td><td>핑키2 는 <b>FastDDS</b>, 서버는 <b>CycloneDDS</b>. 핑키2 <code>~/.bashrc</code> 의 <code>ROS_STATIC_PEERS=192.168.204.55</code> 가 <b>예전 PC 주소</b> (지금은 <code>.62</code>) → 핑키2 bringup 이 서버를 못 찾아서 <code>/cmd_vel</code> 이 안 감</td></tr>
+  <tr><td>해결</td><td>핑키2 에 CycloneDDS 설치 (sudo 없이) + <code>.bashrc</code> 를 pinky1 과 같은 Cyclone 설정으로, 두 로봇 모두 피어 = PC(<code>192.168.204.62</code>)</td></tr>
+  <tr><td>결과</td><td>PC 에서 보이는 <code>/cmd_vel</code> 구독자 0 → 1, 회전 시험 성공 (pinky2 θ 0 → 1.83 rad, pinky1 θ 0 → 1.73 rad)</td></tr>
+  <tr><td>프로젝트 코드</td><td>바꾼 것 없음 (로봇 쪽 설정만 변경)</td></tr>
+</table>
+</div>
+
+<div class="flow">
+  <div class="node"><b>서버 PC</b><small>192.168.204.62<br>CycloneDDS</small></div>
+  <div class="arrow">→ /cmd_vel →</div>
+  <div class="node"><b>pinky1</b><small>192.168.204.61 · 도메인 3<br>CycloneDDS</small></div>
+  <div class="arrow">+</div>
+  <div class="node"><b>pinky2</b><small>192.168.204.63 · 도메인 0<br>FastDDS → <b>CycloneDDS</b></small></div>
+</div>
+
+<h2 id="symptom">2. 증상</h2>
+<div class="card">
+  <ul>
+    <li>대시보드 수동 조작 · <code>POST /robots/pinky2/cmd_vel</code> 을 보내도 핑키2 가 제자리.</li>
+    <li>그런데 상태 API 는 멀쩡함: <code>connected: true</code>, <code>/odom</code> · <code>/scan</code> 들어옴, bringup 실행 중.</li>
+    <li>배터리는 100% 로 표시 (실제 전압 7.85V, 서버가 0~100 으로 잘라서 100).</li>
+  </ul>
+</div>
+
+<h2 id="diagnosis">3. 진단 과정</h2>
+<p>PC → 네트워크 → 로봇 ROS → bringup → 모터 순서로, 한 칸씩 범위를 좁혀 갔습니다.</p>
+<div class="table-scroll">
+<table>
+  <tr><th>#</th><th>확인한 것</th><th>방법</th><th>결과</th></tr>
+  <tr><td>1</td><td>네트워크</td><td><code>ping 192.168.204.63</code></td><td>✅ 정상</td></tr>
+  <tr><td>2</td><td>서버 상태 API</td><td><code>GET /robots/pinky2/link</code>, <code>/bringup</code>, <code>/manual</code></td><td>✅ 연결 · bringup · 수동 조작 모두 On</td></tr>
+  <tr><td>3</td><td>핑키2 에서 본 <code>/cmd_vel</code></td><td><code>ros2 topic info /cmd_vel -v</code> (핑키2 안)</td><td>✅ 발행자 1 (서버 브리지), 구독자 1 (pinky_bringup)</td></tr>
+  <tr><td>4</td><td>명령이 핑키2 에 도착?</td><td>핑키2 에서 <code>ros2 topic echo /cmd_vel</code> + PC 에서 회전 명령</td><td>✅ <code>angular.z: 0.5</code> 도착 — 그런데 <code>/odom</code> 은 0</td></tr>
+  <tr><td>5</td><td>배터리 전압</td><td><code>/battery/voltage</code></td><td>✅ 7.85V</td></tr>
+  <tr><td>6</td><td>모터 상태 (다이나믹셀 레지스터)</td><td>토크(64) · 오류(70) · 모드(11) 읽기</td><td>✅ 토크 On, 오류 0, 속도 모드</td></tr>
+  <tr><td>7</td><td>명령 중 모터 목표 속도</td><td>목표 속도(104) 를 0.5초마다 읽기</td><td>❌ <b>계속 0</b> → bringup 이 모터에 안 씀</td></tr>
+  <tr><td>8</td><td>모터에 직접 쓰기</td><td>bringup 끄고, 같은 드라이버로 10rpm 쓰기</td><td>✅ <b>바퀴 돎</b> (목표 43 → 현재 43) → 하드웨어 정상</td></tr>
+  <tr><td>9</td><td>핑키2 안에서 <code>/cmd_vel</code> 발행</td><td><code>ros2 topic pub -r 10 /cmd_vel ...</code></td><td>✅ <b>돎</b> (θ 0 → −2.92) → bringup 도 정상</td></tr>
+  <tr><td>10</td><td>PC 에서 본 <code>/cmd_vel</code></td><td>PC 에서 <code>ros2 topic info /cmd_vel -v</code></td><td>❌ <b>구독자 0</b> — PC 는 bringup 을 모름</td></tr>
+  <tr><td>11</td><td>서버 재시작</td><td>uvicorn 재시작 후 다시 시험</td><td>❌ 그대로</td></tr>
+  <tr><td>12</td><td>두 로봇 <code>.bashrc</code> 비교</td><td><code>grep RMW|CYCLONE|STATIC_PEERS</code></td><td>🔍 pinky1 = Cyclone, pinky2 = RMW 없음(FastDDS) + <code>ROS_STATIC_PEERS=192.168.204.55</code></td></tr>
+</table>
+</div>
+<div class="callout ok">
+  <b>💡 핵심</b> — 4번(명령 도착)과 9번(핑키2 안에서는 돎)을 같이 보면, <b>모터 · bringup 은 정상이고 PC ↔ bringup 사이 통신만 문제</b>라는 걸 알 수 있음.
+</div>
+
+<h2 id="cause">4. 원인</h2>
+<div class="card">
+  <h3>왜 두 로봇의 DDS 가 달랐나?</h3>
+  <p>일부러 고른 게 아니라, <b>로봇을 받았을 때부터 설정이 달랐음</b>.</p>
+  <table>
+    <tr><th></th><th>pinky1</th><th>pinky2 (수정 전)</th></tr>
+    <tr><td><code>RMW_IMPLEMENTATION</code></td><td><code>rmw_cyclonedds_cpp</code></td><td>없음 → Jazzy 기본값 <b>FastDDS</b></td></tr>
+    <tr><td>CycloneDDS 설치</td><td>✅</td><td>❌</td></tr>
+    <tr><td>피어 주소</td><td><code>192.168.111.4</code>, <code>.10</code> (예전 네트워크)</td><td><code>ROS_STATIC_PEERS=192.168.204.55</code> (예전 PC 주소)</td></tr>
+  </table>
+  <p>서버는 도메인마다 다른 피어를 줄 수 있는 CycloneDDS 로 두 로봇과 통신해 왔습니다.</p>
+  <h3>왜 명령이 안 갔나?</h3>
+  <ul>
+    <li>학원 Wi-Fi 는 <b>멀티캐스트를 막음</b> → 서로 "나 여기 있어"(디스커버리)를 IP 로 직접 보내야 함.</li>
+    <li>핑키2(FastDDS) 는 <code>ROS_STATIC_PEERS</code> 의 <code>192.168.204.55</code> 로 PC 를 찾으려 했지만, PC 는 DHCP 로 <b>192.168.204.62</b> 로 바뀌어 있었음.</li>
+    <li>그래서 bringup 의 <code>/cmd_vel</code> 구독자가 서버에 알려지지 않음 → 서버는 받을 사람이 없다고 보고 보내지 않음.</li>
+    <li>핑키2 안에서 새로 켠 <code>ros2 topic echo</code> 는 서버를 우연히 찾아서 받았기 때문에, "명령은 도착하는데 바퀴는 안 도는" 헷갈리는 증상이 됨.</li>
+  </ul>
+</div>
+
+<h2 id="fix">5. 해결: DDS 통일</h2>
+
+<h3>5-1. 핑키2 에 CycloneDDS 설치 (sudo 없이)</h3>
+<p>핑키2 의 sudo 는 비밀번호가 필요해서, 패키지 파일만 받아 홈 폴더에 풀었습니다.</p>
+<pre>mkdir -p ~/cyclone_local/debs &amp;&amp; cd ~/cyclone_local/debs
+apt download ros-jazzy-cyclonedds ros-jazzy-iceoryx-binding-c ros-jazzy-iceoryx-posh ros-jazzy-iceoryx-hoofs
+
+# 받아 둔 패키지 목록이 오래돼 rmw-cyclonedds-cpp 2.2.3 은 404 → 서버에서 최신판 직접 받기
+curl -sfO http://packages.ros.org/ros2/ubuntu/pool/main/r/ros-jazzy-rmw-cyclonedds-cpp/ros-jazzy-rmw-cyclonedds-cpp_2.2.4-1noble.20261105.131809_arm64.deb
+
+for f in *.deb; do dpkg -x $f ~/cyclone_local/root; done   # 설치가 아니라 "풀기"만</pre>
+<div class="callout warn">
+  <b>⚠️ 주의</b> — <code>libddsc.so.0</code> 은 <code>lib/aarch64-linux-gnu</code> 안에 있어서, 라이브러리 경로에 <b>두 폴더 모두</b> 넣어야 함 (처음엔 하나만 넣어서 <code>libddsc.so.0: not found</code>).
+</div>
+
+<h3>5-2. 핑키2 <code>~/.bashrc</code></h3>
+<p>백업: <code>~/.bashrc.bak_20261123_200752</code></p>
+<pre># 삭제
+export ROS_STATIC_PEERS=192.168.204.55   (2줄)
+
+# 추가 (맨 아래)
+# HotPinky-119: DDS 통일 (pinky1 과 같은 CycloneDDS, 피어 = 서버 PC)
+# CycloneDDS 는 sudo 없이 ~/cyclone_local 에 풀어서 설치함 (apt download + dpkg -x)
+export LD_LIBRARY_PATH=$HOME/cyclone_local/root/opt/ros/jazzy/lib:$HOME/cyclone_local/root/opt/ros/jazzy/lib/aarch64-linux-gnu:$LD_LIBRARY_PATH
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI='&lt;CycloneDDS xmlns="https://cdds.io/config"&gt;&lt;Domain id="any"&gt;&lt;General&gt;&lt;Interfaces&gt;&lt;NetworkInterface name="wlan0"/&gt;&lt;/Interfaces&gt;&lt;AllowMulticast&gt;true&lt;/AllowMulticast&gt;&lt;/General&gt;&lt;Discovery&gt;&lt;Peers&gt;&lt;Peer address="127.0.0.1"/&gt;&lt;Peer address="192.168.204.62"/&gt;&lt;/Peers&gt;&lt;ParticipantIndex&gt;auto&lt;/ParticipantIndex&gt;&lt;/Discovery&gt;&lt;/Domain&gt;&lt;/CycloneDDS&gt;'</pre>
+<p><code>NetworkInterface name="wlan0"</code>: 핑키2 에는 핫스팟용 <code>ap0</code>(192.168.4.1) 도 있어서, Wi-Fi 카드만 쓰도록 고정.</p>
+
+<h3>5-3. pinky1 피어 정리</h3>
+<p>백업: <code>~/.bashrc.bak_20261123_201718</code></p>
+<pre># 전
+&lt;Peer address="192.168.111.4"/&gt;&lt;Peer address="192.168.111.10"/&gt;
+# 후
+&lt;Peer address="192.168.204.62"/&gt;</pre>
+
+<h3>5-4. 적용</h3>
+<p><code>.bashrc</code> 는 새 터미널부터 적용되므로, 두 로봇 모두 bringup 을 껐다 켬 (<code>POST /robots/{id}/bringup/stop</code> → <code>/start</code>).</p>
+
+<h2 id="result">6. 결과</h2>
+<div class="table-scroll">
+<table>
+  <tr><th>확인</th><th>pinky1</th><th>pinky2</th></tr>
+  <tr><td>DDS</td><td>CycloneDDS</td><td>CycloneDDS (FastDDS 에서 변경)</td></tr>
+  <tr><td>피어</td><td>127.0.0.1, 192.168.204.62</td><td>127.0.0.1, 192.168.204.62</td></tr>
+  <tr><td>PC 에서 보이는 <code>/cmd_vel</code> 구독자</td><td>1</td><td>0 → <b>1</b></td></tr>
+  <tr><td>PC 명령 회전 시험 (0.8 rad/s · 2초)</td><td>✅ θ 0 → 1.73</td><td>✅ θ 0 → 1.83</td></tr>
+  <tr><td><code>/odom</code> · <code>/scan</code></td><td>✅</td><td>✅</td></tr>
+</table>
+</div>
+
+<h2 id="mistake">7. 실수와 교훈</h2>
+<div class="callout warn">
+  <b>⚠️ bringup 이 실행 중일 때 시리얼 포트를 같이 쓰면 안 됨</b><br>
+  모터 레지스터를 읽으려고 <code>/dev/ttyAMA4</code> 를 bringup 과 동시에 열었더니, bringup 이
+  <code>SerialException: device reports readiness to read but returned no data (... multiple access on port?)</code>
+  로 죽음. → 모터를 직접 보려면 <b>bringup 을 먼저 끄고</b> 할 것.
+</div>
+<div class="card">
+  <ul>
+    <li>"명령이 도착한다"(<code>topic echo</code>) 와 "그 노드가 받는다"는 다를 수 있음 → <b>PC 쪽에서 구독자 수</b>를 꼭 확인.</li>
+    <li>로봇마다 <code>.bashrc</code> 설정이 다를 수 있음 → 새 로봇을 받으면 <code>RMW</code> · 피어 · 도메인부터 비교.</li>
+    <li>DHCP 때문에 PC IP 는 바뀔 수 있음 → 고정 IP 로 적어 둔 설정은 주기적으로 확인.</li>
+  </ul>
+</div>
+
+<h2 id="terms">8. 배운 용어</h2>
+<div class="table-scroll">
+<table>
+  <tr><th>용어</th><th>설명</th></tr>
+  <tr><td>DDS</td><td>ROS2 노드끼리 메시지를 주고받는 통신 방식. FastDDS · CycloneDDS 는 만든 회사가 다른 제품</td></tr>
+  <tr><td>RMW (<code>RMW_IMPLEMENTATION</code>)</td><td>ROS2 가 어떤 DDS 를 쓸지 정하는 환경변수. 비어 있으면 기본값(Jazzy 는 FastDDS)</td></tr>
+  <tr><td>디스커버리 (discovery)</td><td>노드끼리 "나 여기 있어" 를 주고받아 서로 찾는 과정. 실패하면 토픽 이름이 같아도 메시지가 안 감</td></tr>
+  <tr><td>멀티캐스트 / 유니캐스트</td><td>네트워크 전체에 한 번에 알리기 / IP 하나를 콕 집어 보내기</td></tr>
+  <tr><td>피어 (Peer) · <code>ROS_STATIC_PEERS</code></td><td>멀티캐스트가 막혔을 때 직접 찾아갈 상대 IP 목록</td></tr>
+  <tr><td>DHCP</td><td>공유기가 IP 를 자동으로 나눠 주는 방식 → 재접속하면 IP 가 바뀔 수 있음</td></tr>
+  <tr><td><code>apt download</code> / <code>dpkg -x</code></td><td>설치 없이 패키지 파일만 받기 / 원하는 폴더에 풀기 (관리자 권한 불필요)</td></tr>
+  <tr><td><code>LD_LIBRARY_PATH</code></td><td>프로그램이 <code>.so</code> 라이브러리를 찾을 때 추가로 볼 폴더 목록</td></tr>
+  <tr><td>다이나믹셀 레지스터</td><td>모터 안의 설정 · 상태 칸. 11 모드, 64 토크, 70 하드웨어 오류, 104 목표 속도, 128 현재 속도, 132 현재 위치</td></tr>
+</table>
+</div>
+
+<h2 id="check">9. 점검 명령 모음</h2>
+<pre># PC 에서: 로봇의 /cmd_vel 구독자가 보이는지 (pinky2 = 도메인 0, pinky1 = 도메인 3 / 피어 IP 바꿔서)
+source /opt/ros/jazzy/setup.bash
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp ROS_DOMAIN_ID=0
+export CYCLONEDDS_URI='&lt;CycloneDDS&gt;&lt;Domain id="0"&gt;&lt;Discovery&gt;&lt;Peers&gt;&lt;Peer address="127.0.0.1"/&gt;&lt;Peer address="192.168.204.63"/&gt;&lt;/Peers&gt;&lt;ParticipantIndex&gt;auto&lt;/ParticipantIndex&gt;&lt;MaxAutoParticipantIndex&gt;50&lt;/MaxAutoParticipantIndex&gt;&lt;/Discovery&gt;&lt;/Domain&gt;&lt;/CycloneDDS&gt;'
+ros2 topic info /cmd_vel -v --no-daemon      # Subscription count: 1 이면 정상
+
+# 로봇에서: 설정 확인
+grep -nE 'RMW|CYCLONE|STATIC_PEERS|DOMAIN' ~/.bashrc
+ls ~/cyclone_local/root/opt/ros/jazzy/lib/librmw_cyclonedds_cpp.so   # pinky2
+tail -n 20 ~/hotpinky_bringup.log
+
+# PC IP 확인
+ip -4 -br addr show wlo1</pre>
+
+<h2 id="next">10. 앞으로 주의할 점</h2>
+<div class="card">
+  <ul>
+    <li><b>PC IP 가 바뀌면</b> 두 로봇 <code>CYCLONEDDS_URI</code> 의 <code>192.168.204.62</code> 도 새 주소로 바꾸고 bringup 재시작.</li>
+    <li>나중에 핑키2 에서 <code>sudo apt install ros-jazzy-rmw-cyclonedds-cpp</code> 로 정식 설치하면, <code>.bashrc</code> 의 <code>LD_LIBRARY_PATH</code> 줄은 지워도 됨 (<code>~/cyclone_local</code> 도 삭제 가능).</li>
+    <li>되돌리기: 각 로봇의 <code>~/.bashrc.bak_2026112x_*</code> 를 <code>~/.bashrc</code> 로 복사 후 bringup 재시작.</li>
+  </ul>
+</div>
+
+<footer>HotPinky-119 · 핑키2 바퀴 문제 해결 · 2026-11-23</footer>
+</div>
+</body>
+</html>

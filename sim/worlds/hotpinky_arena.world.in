@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<!--
+  HotPinky-119 시뮬레이션 경기장 (MuJoCo 용 Gazebo SDF)
+  - 실제 경기장(data/maps/arena_2)을 닮은 약 2.2 m x 1.9 m 미로
+  - 촛불 2개: 실제 pinky1 카메라로 찍은 촛불 사진(sim/textures/candle.png)을 세운 판에 붙임 → 학습한 화재 YOLO 가 알아보게
+  - @SIM_DIR@ 은 sim/start_sim.sh 가 실제 경로로 바꿔서 ~/.cache/hotpinky_sim/arena.world 로 저장함
+  좌표: 경기장 왼쪽 아래 안쪽 모서리 = (0, 0), 단위 m. 벽 높이 0.3 m, 두께 0.02 m
+  통로 폭: 모두 0.35 m 이상 (핑키 0.12 m + 여유 0.03 m 씩 + Nav2 인플레이션), 그보다 좁은 틈은 막음 (끼어서 갇히지 않게)
+-->
+<sdf version="1.8">
+  <world name="hotpinky_arena">
+
+    <model name="walls">
+      <static>true</static>
+      <!-- 바깥 벽 4개 -->
+      <link name="south"><pose>1.1 -0.01 0.15 0 0 0</pose>
+        <collision name="c"><geometry><box><size>2.24 0.02 0.3</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>2.24 0.02 0.3</size></box></geometry><material><diffuse>0.92 0.92 0.9 1</diffuse></material></visual></link>
+      <link name="north"><pose>1.1 1.91 0.15 0 0 0</pose>
+        <collision name="c"><geometry><box><size>2.24 0.02 0.3</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>2.24 0.02 0.3</size></box></geometry><material><diffuse>0.92 0.92 0.9 1</diffuse></material></visual></link>
+      <link name="west"><pose>-0.01 0.95 0.15 0 0 0</pose>
+        <collision name="c"><geometry><box><size>0.02 1.9 0.3</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.02 1.9 0.3</size></box></geometry><material><diffuse>0.92 0.92 0.9 1</diffuse></material></visual></link>
+      <link name="east"><pose>2.21 0.95 0.15 0 0 0</pose>
+        <collision name="c"><geometry><box><size>0.02 1.9 0.3</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.02 1.9 0.3</size></box></geometry><material><diffuse>0.92 0.92 0.9 1</diffuse></material></visual></link>
+
+      <!-- 가운데 상자는 뺌: 상자 위 · 아래 통로가 라이다로 비슷하게 보여서 AMCL 위치가 반대편 통로로 튐 -->
+      <!-- 대신 위 벽에 붙은 세로벽 wall_g (x 0.8, y 1.2~1.9): 아래 wall_b 와 0.39 m = 왼쪽 위 방 입구, 오른쪽 wall_a 와 0.64 m -->
+      <link name="wall_g"><pose>0.8 1.55 0.15 0 0 0</pose>
+        <collision name="c"><geometry><box><size>0.02 0.7 0.3</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.02 0.7 0.3</size></box></geometry><material><diffuse>0.92 0.92 0.9 1</diffuse></material></visual></link>
+
+      <!-- 안쪽 칸막이 -->
+      <link name="wall_a"><pose>1.45 1.625 0.15 0 0 0</pose>   <!-- 오른쪽 위 세로 -->
+        <collision name="c"><geometry><box><size>0.02 0.55 0.3</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.02 0.55 0.3</size></box></geometry><material><diffuse>0.92 0.92 0.9 1</diffuse></material></visual></link>
+      <link name="wall_b"><pose>0.45 0.8 0.15 0 0 0</pose>     <!-- 왼쪽 가운데 가로 -->
+        <collision name="c"><geometry><box><size>0.9 0.02 0.3</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.9 0.02 0.3</size></box></geometry><material><diffuse>0.92 0.92 0.9 1</diffuse></material></visual></link>
+      <link name="wall_c"><pose>2.025 1.1 0.15 0 0 0</pose>    <!-- 오른쪽 가로 (x 1.85~2.2): wall_a 와 0.39 m -->
+        <collision name="c"><geometry><box><size>0.35 0.02 0.3</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.35 0.02 0.3</size></box></geometry><material><diffuse>0.92 0.92 0.9 1</diffuse></material></visual></link>
+      <link name="wall_d"><pose>0.75 0.2 0.15 0 0 0</pose>     <!-- 왼쪽 아래 세로 (y 0~0.4, 아래 벽에 붙임): wall_b 와 0.39 m -->
+        <collision name="c"><geometry><box><size>0.02 0.4 0.3</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.02 0.4 0.3</size></box></geometry><material><diffuse>0.92 0.92 0.9 1</diffuse></material></visual></link>
+      <link name="wall_e"><pose>1.325 0.55 0.15 0 0 0</pose>   <!-- 가운데 아래 가로 (x 1.145~1.505): wall_d 와 0.385 m = 아래 가운데 방 입구 -->
+        <collision name="c"><geometry><box><size>0.36 0.02 0.3</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.36 0.02 0.3</size></box></geometry><material><diffuse>0.92 0.92 0.9 1</diffuse></material></visual></link>
+      <link name="wall_f"><pose>1.5 0.275 0.15 0 0 0</pose>    <!-- 오른쪽 아래 세로 (y 0~0.55, wall_e 와 붙임 → 좁은 틈 없앰) -->
+        <collision name="c"><geometry><box><size>0.02 0.55 0.3</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.02 0.55 0.3</size></box></geometry><material><diffuse>0.92 0.92 0.9 1</diffuse></material></visual></link>
+    </model>
+
+    <!-- 촛불 1: 오른쪽 위 방 / 촛불 2: 왼쪽 위 방 -->
+    @CANDLES@
+
+  </world>
+</sdf>

@@ -1,0 +1,35 @@
+<?xml version='1.0' ?>
+<!--
+HotPinky-119 bringup (핑키의 /tmp/hotpinky_bringup.launch.xml 로 복사해서 실행, app/robot_shell.py)
+제조사 pinky_bringup/launch/bringup_robot.launch.xml 과 같고, 딱 한 가지만 다름:
+  bringup 노드의 /tf 를 /tf_wheel_odom 으로 돌려서 odom → base_footprint TF 를 끔
+  → 그 TF 는 PC 의 EKF (바퀴 + IMU, app/ekf.py) 가 보냄 (둘이 같이 보내면 위치가 왔다 갔다 함)
+/odom 토픽(바퀴 오도메트리) 은 그대로 나옴 → EKF 의 입력
+-->
+<launch>
+    <arg name="use_sim_time" default="False"/>                <!-- 실제 로봇 -->
+    <arg name="wheel_radius" default="0.027"/>                <!-- [m] 바퀴 반지름 (실측 2.65~2.7 cm) -->
+    <arg name="wheel_separation" default="0.0953"/>           <!-- [m] 바퀴 간격 (제조사 0.0961 → 실측 · 회전 테스트 0.0953) -->
+
+    <include file="$(find-pkg-share pinky_description)/launch/upload_robot.launch.py">  <!-- 로봇 모양(URDF) · 고정 TF (base_link, imu_link, rplidar_link ...) -->
+        <arg name="use_sim_time" value="$(var use_sim_time)"/>
+    </include>
+
+    <include file="$(find-pkg-share sllidar_ros2)/launch/sllidar_c1_launch.py">  <!-- 라이다 -->
+        <arg name="serial_port" value="/dev/ttyAMA0"/>
+        <arg name="frame_id" value="rplidar_link"/>
+        <arg name="inverted" value="false"/>
+        <arg name="angle_compensate" value="true"/>
+        <arg name="scan_mode" value="DenseBoost"/>
+    </include>
+
+    <node pkg="pinky_bringup" exec="bringup">                 <!-- 바퀴 모터 · 엔코더 → /odom, /joint_states -->
+        <param from="$(find-pkg-share pinky_bringup)/config/pinky_params.yaml"/>
+        <param name="wheel_radius" value="$(var wheel_radius)"/>
+        <param name="wheel_separation" value="$(var wheel_separation)"/>
+        <remap from="/tf" to="/tf_wheel_odom"/>               <!-- ★ 바퀴 TF 끄기 (아무도 안 받는 이름으로) -->
+    </node>
+
+    <node pkg="pinky_bringup" exec="battery_publisher">       <!-- 배터리 -->
+    </node>
+</launch>

@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HotPinky-119 · 1일차</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFF6FA;
+    --surface: #FFFFFF;
+    --surface-2: #FFE4EF;
+    --border: #F7B9D3;
+    --text: #4A2C3B;
+    --muted: #8A6676;
+    --accent: #FF4F9A;
+    --accent-soft: #FFD3E6;
+    --danger: #D93A4A;
+    --danger-soft: #FDE7EA;
+    --ok: #2E8B57;
+    --ok-soft: #E6F5EC;
+    --code-bg: #FBEFF4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1E1419; --surface: #2A1C23; --surface-2: #3A2430; --border: #6B3A52;
+      --text: #F6E6EE; --muted: #C9A9B8; --accent: #FF7AB6; --accent-soft: #4A2639;
+      --danger: #FF7A86; --danger-soft: #3D1E24; --ok: #6FD39B; --ok-soft: #1E3328; --code-bg: #33212B;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1E1419; --surface: #2A1C23; --surface-2: #3A2430; --border: #6B3A52;
+    --text: #F6E6EE; --muted: #C9A9B8; --accent: #FF7AB6; --accent-soft: #4A2639;
+    --danger: #FF7A86; --danger-soft: #3D1E24; --ok: #6FD39B; --ok-soft: #1E3328; --code-bg: #33212B;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Gowun Dodum", "Noto Sans KR", system-ui, sans-serif;
+    font-size: 16px; line-height: 1.75;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 40px 16px 80px; }
+  h1, h2, h3 { font-family: "Jua", "Gowun Dodum", sans-serif; font-weight: 400; line-height: 1.3; }
+  h1 { font-size: 2.6rem; margin: 0; }
+  h2 { font-size: 1.7rem; margin: 56px 0 16px; padding-bottom: 8px; border-bottom: 3px dotted var(--border); }
+  h3 { font-size: 1.25rem; margin: 28px 0 10px; }
+  a { color: var(--accent); }
+  .hero {
+    background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+    border: 2px solid var(--border); border-radius: 28px; padding: 32px 28px;
+  }
+  .badge {
+    display: inline-block; background: var(--accent); color: #fff; border-radius: 999px;
+    padding: 2px 14px; font-family: "Jua", sans-serif; font-size: 1rem; margin-bottom: 10px;
+  }
+  .hero p { margin: 10px 0 0; color: var(--muted); }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .meta span { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 2px 12px; font-size: .9rem; }
+  nav.toc {
+    margin-top: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 16px 22px;
+  }
+  nav.toc ol { margin: 6px 0 0; padding-left: 22px; columns: 2; column-gap: 32px; }
+  @media (max-width: 640px) { nav.toc ol { columns: 1; } h1 { font-size: 2rem; } }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 18px 22px; margin: 14px 0;
+  }
+  .flow {
+    display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 10px; align-items: center; text-align: center; margin: 18px 0;
+  }
+  .flow .node { background: var(--surface); border: 2px solid var(--border); border-radius: 18px; padding: 12px 8px; }
+  .flow .node b { font-family: "Jua", sans-serif; font-weight: 400; font-size: 1.1rem; display: block; }
+  .flow .node small { color: var(--muted); }
+  .flow .arrow { color: var(--accent); font-size: 1.4rem; }
+  @media (max-width: 640px) { .flow { grid-template-columns: 1fr; } .flow .arrow { transform: rotate(90deg); } }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 12px 0; font-size: .95rem;
+          border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  th, td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+  th { background: var(--accent-soft); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  td code, li code, p code { background: var(--code-bg); border-radius: 6px; padding: 1px 6px; font-size: .88em; }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px;
+    overflow-x: auto; font-size: .88rem; line-height: 1.6;
+  }
+  code, pre { font-family: "DejaVu Sans Mono", ui-monospace, monospace; }
+  .table-scroll { overflow-x: auto; }
+  .callout { border-radius: 16px; padding: 14px 18px; margin: 14px 0; border: 1px solid; }
+  .callout.warn { background: var(--danger-soft); border-color: var(--danger); }
+  .callout.warn b { color: var(--danger); }
+  .callout.ok { background: var(--ok-soft); border-color: var(--ok); }
+  .callout.ok b { color: var(--ok); }
+  .timeline { list-style: none; padding: 0; margin: 0; }
+  .timeline li { position: relative; padding: 0 0 18px 30px; border-left: 3px solid var(--border); margin-left: 8px; }
+  .timeline li::before {
+    content: ""; position: absolute; left: -9px; top: 6px; width: 15px; height: 15px; border-radius: 50%;
+    background: var(--accent); border: 3px solid var(--bg);
+  }
+  .timeline .t { font-family: "Jua", sans-serif; color: var(--accent); }
+  .timeline .h { font-family: "DejaVu Sans Mono", monospace; font-size: .8rem; color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+  footer { margin-top: 64px; text-align: center; color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <span class="badge">1일차</span>
+  <h1>HotPinky-119 🚒 개발 일지</h1>
+  <p>핑크 로봇(PinkyPro) 2대가 협업하는 화재 대응 시스템. 🔍 <b>pinky1</b> 이 맵을 탐사하며 불난 지점을 찾아 표시하면,
+     🚒 <b>pinky2</b> 가 그 지점으로 출동해서 불을 끈다.</p>
+  <div class="meta">
+    <span>📅 2026-11-19 (사전 점검 11-17)</span>
+    <span>ROS 2 Jazzy · Gazebo</span>
+    <span>FastAPI · Swagger UI</span>
+    <span>Streamlit</span>
+    <span>커밋 12개</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <b>목차</b>
+  <ol>
+    <li><a href="#summary">한눈에 보기</a></li>
+    <li><a href="#prep">사전 점검: 시뮬레이션 · SLAM · Nav2</a></li>
+    <li><a href="#direction">방향 결정</a></li>
+    <li><a href="#arch">시스템 구조</a></li>
+    <li><a href="#steps">단계별 개발 기록</a></li>
+    <li><a href="#api">현재 API 목록</a></li>
+    <li><a href="#dashboard">대시보드</a></li>
+    <li><a href="#bugs">만난 문제와 해결</a></li>
+    <li><a href="#terms">배운 용어</a></li>
+    <li><a href="#run">실행 방법</a></li>
+    <li><a href="#next">다음 할 일</a></li>
+  </ol>
+</nav>
+
+<!-- ================================================================== -->
+<h2 id="summary">1. 한눈에 보기</h2>
+<div class="grid2">
+  <div class="card">
+    <h3>✅ 완성한 것</h3>
+    <ul>
+      <li>FastAPI 관제 서버 + 자동 문서(Swagger UI)</li>
+      <li>로봇 상태 API (가상 로봇 2대)</li>
+      <li>화재 지점 API — 0.5 m 안의 같은 불은 하나로 합치기</li>
+      <li>서버 안의 ROS2 노드로 pinky1 카메라 수신</li>
+      <li>카메라 사진 1장 / MJPEG 실시간 영상 / 끊김 감지(503)</li>
+      <li>Streamlit 대시보드 — 핑크 테마, 로봇별 탭, 큰 카메라</li>
+      <li>GitHub 비공개 저장소 <code>devjunsang/HotPinky-119</code></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>🧭 정한 것</h3>
+    <ul>
+      <li>Qt GUI 대신 <b>FastAPI + 웹 대시보드</b></li>
+      <li>스토리: 사람·지갑 탐지 → <b>화재 탐지·진화</b></li>
+      <li>출동: <b>수동(대시보드 버튼) + 자동</b> 모드 전환</li>
+      <li>진화 표현: 화재 지점에서 <b>LED/램프</b> 켜고 대기</li>
+      <li>대시보드 컨셉: <b>핑크 + 귀여운</b> 테마</li>
+      <li>프로젝트 이름: <b>HotPinky-119</b></li>
+    </ul>
+  </div>
+</div>
+
+<div class="callout warn">
+  <b>⚠️ 가장 중요한 발견</b><br>
+  Gazebo DiffDrive 와 실물 <code>pinky_bringup</code> 모두 <b>마지막으로 받은 <code>cmd_vel</code> 을 계속 실행</b>한다(타임아웃 없음).
+  정지 명령이 한 번 유실되면 로봇이 계속 움직인다. → 로봇을 움직이는 기능에는 <b>워치독 + 정지 API(0 을 여러 번 전송)</b> 가 반드시 필요하다.
+</div>
+
+<!-- ================================================================== -->
+<h2 id="prep">2. 사전 점검: 시뮬레이션 · SLAM · Nav2</h2>
+<div class="table-scroll">
+<table>
+  <tr><th>상황</th><th>원인</th><th>해결</th></tr>
+  <tr><td>웹 SLAM 콘솔이 안 뜸</td><td><code>nav2_web_server.py</code> 가 <code>ModuleNotFoundError: flask</code> 로 즉시 종료 + SLAM 런치가 2번 실행돼 같은 이름 노드가 2개씩</td><td><code>python3-flask</code> 설치, 중복 런치 종료 후 한 번만 실행</td></tr>
+  <tr><td>"SLAM 을 켜라"</td><td>웹 콘솔이 아니라 RViz 로 지도 작성을 원함</td><td><code>gz_map_building.launch.xml</code> + <code>gz_map_view.launch.xml</code></td></tr>
+  <tr><td>지도 넓히기</td><td>—</td><td>장애물 회피 배회 노드 작성 (라이다가 180° 돌아가 장착된 것 보정)</td></tr>
+  <tr><td>지도 저장</td><td>—</td><td><code>~/maps/pinky_factory.yaml/.pgm</code> (약 4 m × 3 m)</td></tr>
+  <tr><td>Nav2 에서 지도가 이상함</td><td>배회 노드 종료 시 정지 명령 유실 → 로봇이 계속 회전 → AMCL 위치 틀어짐</td><td>정지 명령 전송, Gazebo 실제 위치로 초기 위치 재설정 (라이다–지도 일치 100%), 배회 노드 종료 처리 수정</td></tr>
+</table>
+</div>
+
+<!-- ================================================================== -->
+<h2 id="direction">3. 방향 결정</h2>
+<ul class="timeline">
+  <li><span class="t">Qt GUI → 취소</span><br>PyQt5 관제 GUI 를 만들었지만, 프로젝트 초안 방향(FastAPI + Swagger + 웹)과 맞지 않아 폐기.</li>
+  <li><span class="t">초안 검토</span><br><code>PinkyPro 프로젝트 초안.html</code>: Swagger UI / 웹 → FastAPI → ROS2 Bridge + Fleet Manager → <code>/pinky1</code>, <code>/pinky2</code>.</li>
+  <li><span class="t">학습 방식</span><br>단계마다 개념 → 코드 → 설명 → 새 용어 → 실행 확인. 확인 요청 시 오타 수정 + 각 줄 주석 + 실행 검증 + 자동 커밋.</li>
+  <li><span class="t">스토리 변경</span><br>사람·지갑 탐지/운송 → <b>pinky1 탐사·화재 지점 표시, pinky2 출동·진화</b>.</li>
+</ul>
+
+<!-- ================================================================== -->
+<h2 id="arch">4. 시스템 구조</h2>
+<div class="flow">
+  <div class="node"><b>🔍 pinky1</b><small>탐사 · 화재 탐지<br>카메라 → 화재 위치</small></div>
+  <div class="arrow">⇄</div>
+  <div class="node"><b>🖥️ FastAPI 관제 서버</b><small>로봇 상태 · 화재 지점<br>ROS2 노드(스레드) 내장</small></div>
+  <div class="arrow">⇄</div>
+  <div class="node"><b>🚒 pinky2</b><small>출동 · 진화<br>Nav2 → LED/램프</small></div>
+</div>
+<div class="flow" style="grid-template-columns: 1fr;">
+  <div class="node"><b>🩷 Streamlit 대시보드</b><small>HTTP 로 FastAPI 호출 · 카메라는 브라우저가 MJPEG 를 직접 수신 · 별도 venv</small></div>
+</div>
+<pre>HotPinky-119/
+├── .venv/              # 서버용 venv (--system-site-packages: rclpy·cv_bridge 사용, numpy 1.26)
+├── app/
+│   ├── main.py         # FastAPI 앱: 라우트, lifespan, 가상 로봇, 화재 지점, 카메라 API
+│   ├── models.py       # Pydantic 모델: RobotStatus, Pose, Point, FireCreate, FirePoint ...
+│   └── ros_bridge.py   # ROS2 노드: /camera/image_raw 구독 → 최신 JPEG 보관
+├── dashboard/
+│   ├── .venv/          # 대시보드 전용 venv (streamlit 이 numpy 2.x 를 설치해서 분리)
+│   ├── .streamlit/config.toml   # 핑크 테마
+│   └── app.py          # Streamlit 화면
+├── Docs/1일차.html     # 이 문서
+└── README.md</pre>
+
+<!-- ================================================================== -->
+<h2 id="steps">5. 단계별 개발 기록</h2>
+<ul class="timeline">
+  <li><span class="t">0단계 · 환경</span> <span class="h">—</span><br>
+    <code>python3 -m venv --system-site-packages .venv</code> → venv 안에서 FastAPI 를, 시스템에서 rclpy 를 함께 사용.</li>
+  <li><span class="t">1단계 · Hello FastAPI</span> <span class="h">39012fd</span><br>
+    <code>GET /</code>, <code>GET /health</code>. uvicorn(ASGI 서버)이 앱을 실행하고, <code>/docs</code> 에 Swagger UI 가 자동 생성됨.</li>
+  <li><span class="t">2단계 · 로봇 상태 모델</span> <span class="h">0b3427a</span><br>
+    Pydantic <code>RobotStatus</code>(+ Enum <code>RobotRole</code>, <code>RobotState</code>, 중첩 <code>Pose</code>), 가상 로봇 2대, <code>GET /robots</code>.</li>
+  <li><span class="t">3단계 · 한 대 조회</span> <span class="h">f6d71d1</span><br>
+    경로 파라미터 <code>GET /robots/{robot_id}</code>, 없는 로봇은 <code>HTTPException(404)</code>.</li>
+  <li><span class="t">4단계 · 탐지 이벤트</span> <span class="h">b2937c8</span><br>
+    첫 POST, 입력/출력 모델 분리, 201 Created, 422 검증, 쿼리 파라미터. (7-1 에서 화재 지점으로 대체)</li>
+  <li><span class="t">6-1단계 · 서버 안의 ROS2 노드</span> <span class="h">1775e8b</span><br>
+    <code>lifespan</code> 에서 노드 시작/정리, <code>spin</code> 은 별도 스레드, <code>Lock</code> 으로 최신 JPEG 보호.</li>
+  <li><span class="t">6-2단계 · 사진 1장</span> <span class="h">e0b92f9</span><br>
+    <code>GET /robots/{id}/camera.jpg</code> — <code>Response(media_type="image/jpeg")</code>, <code>Cache-Control: no-store</code>.</li>
+  <li><span class="t">6-3단계 · 실시간 영상</span> <span class="h">695b93c</span><br>
+    <code>GET /robots/{id}/camera</code> — MJPEG(<code>multipart/x-mixed-replace</code>) 비동기 생성기, 2초 넘게 프레임이 없으면 503.</li>
+  <li><span class="t">7-1단계 · 화재 지점 API</span> <span class="h">d9c6c4f</span><br>
+    역할 explorer/firefighter, <code>FireStatus</code>(detected → assigned → extinguishing → extinguished/failed), 0.5 m 병합(200) / 새 화재(201).</li>
+  <li><span class="t">7-2단계 · 대시보드</span> <span class="h">c5c3cc1 · 84b4a5c</span><br>
+    Streamlit, fragment 2초 자동 갱신, 테스트 화재 보고 폼, 핑크 테마(주아·고운돋움).</li>
+  <li><span class="t">대시보드 탭</span> <span class="h">2e5f393</span><br>
+    🏠 전체 / 🔍 pinky1 / 🚒 pinky2, 선택된 탭만 실행, 가로 전체 폭 카메라.</li>
+  <li><span class="t">이름 변경 · GitHub</span> <span class="h">6347150</span><br>
+    Pinky_Pro → <b>HotPink-119</b> (11-21 에 HotPinky-119 로 다시 변경), 비공개 저장소 push.</li>
+</ul>
+
+<!-- ================================================================== -->
+<h2 id="api">6. 현재 API 목록</h2>
+<div class="table-scroll">
+<table>
+  <tr><th>메서드</th><th>경로</th><th>설명</th><th>응답</th></tr>
+  <tr><td>GET</td><td><code>/</code></td><td>서버 소개</td><td>200</td></tr>
+  <tr><td>GET</td><td><code>/health</code></td><td>서버 생존 확인</td><td>200</td></tr>
+  <tr><td>GET</td><td><code>/robots</code></td><td>모든 로봇 상태</td><td>200</td></tr>
+  <tr><td>GET</td><td><code>/robots/{robot_id}</code></td><td>로봇 한 대 상태</td><td>200 / 404</td></tr>
+  <tr><td>POST</td><td><code>/fires</code></td><td>화재 지점 보고 (위치 필수)</td><td>201 새 화재 / 200 병합 / 404 / 422</td></tr>
+  <tr><td>GET</td><td><code>/fires?fire_status=</code></td><td>화재 지점 목록 (상태로 거르기)</td><td>200 / 422</td></tr>
+  <tr><td>GET</td><td><code>/fires/{fire_id}</code></td><td>화재 지점 하나</td><td>200 / 404 / 422</td></tr>
+  <tr><td>GET</td><td><code>/robots/{robot_id}/camera.jpg</code></td><td>최신 카메라 사진</td><td>200 / 404 / 503</td></tr>
+  <tr><td>GET</td><td><code>/robots/{robot_id}/camera</code></td><td>MJPEG 실시간 영상 (브라우저 주소창에서)</td><td>200 / 404</td></tr>
+  <tr><td>GET</td><td><code>/camera/status</code></td><td>프레임 수신 확인용</td><td>200</td></tr>
+</table>
+</div>
+
+<!-- ================================================================== -->
+<h2 id="dashboard">7. 대시보드</h2>
+<div class="card">
+  <ul>
+    <li><b>🏠 전체</b> — 로봇 카드 2개 + 전체 화재 지점 (진행 중이면 🔥 빨간 경고: 위험 신호는 핑크로 바꾸지 않음)</li>
+    <li><b>🔍 pinky1</b> — 16:9 큰 카메라 + 상태 카드 + pinky1 이 찾은 화재</li>
+    <li><b>🚒 pinky2</b> — 카메라 안내(아직 미연결) + 상태 카드 + pinky2 가 맡은 화재</li>
+    <li><b>사이드바</b> — 서버 연결 상태, 테스트 화재 보고 폼 (x, y, 신뢰도)</li>
+    <li>서버가 꺼져도 대시보드는 죽지 않고 "서버에 연결할 수 없습니다" 만 표시</li>
+  </ul>
+</div>
+
+<!-- ================================================================== -->
+<h2 id="bugs">8. 만난 문제와 해결</h2>
+<div class="table-scroll">
+<table>
+  <tr><th>증상</th><th>원인</th><th>해결</th></tr>
+  <tr><td><code>NameError: TRUE</code></td><td>파이썬 불린은 <code>True</code></td><td>대소문자 수정</td></tr>
+  <tr><td><code>ValidationError: updated_at</code></td><td>필드 이름 오타 <code>update_at</code> (모르는 필드는 조용히 무시됨)</td><td>이름 수정</td></tr>
+  <tr><td><code>AttributeError: on_image</code></td><td>메서드 이름 <code>onImage</code> ↔ 등록 이름 <code>on_image</code></td><td>snake_case 로 통일</td></tr>
+  <tr><td><code>NameError: lifespan</code></td><td><code>app = FastAPI(lifespan=...)</code> 이 함수 정의보다 위</td><td>정의 순서 변경</td></tr>
+  <tr><td>종료 시 core dump</td><td>spin 스레드가 끝나기 전에 ROS 정리</td><td><code>executor.shutdown()</code> 후 <code>thread.join()</code></td></tr>
+  <tr><td>Ctrl+C 시 <code>ExternalShutdownException</code></td><td>rclpy 가 SIGINT 를 가로챔</td><td><code>rclpy.init(signal_handler_options=SignalHandlerOptions.NO)</code></td></tr>
+  <tr><td>영상 시청 중 서버가 안 꺼짐</td><td>끝나지 않는 스트림 연결을 uvicorn 이 기다림</td><td><code>--timeout-graceful-shutdown 2</code></td></tr>
+  <tr><td>카메라가 끊겨도 옛날 사진</td><td>최신 프레임을 덮어쓰기만 함</td><td>받은 시각 저장, 2초 지나면 None → 503</td></tr>
+  <tr><td>streamlit 설치 시 numpy 2.x</td><td>서버의 cv_bridge 는 numpy 1.x 기준</td><td>대시보드 venv 분리</td></tr>
+  <tr><td>VS Code 한글에 노란 사각형</td><td>Unicode Highlight 기능</td><td><code>editor.unicodeHighlight.*</code> 끄기</td></tr>
+  <tr><td>폴더 이름 변경 후 venv 고장</td><td>venv 안에 절대 경로가 박혀 있음</td><td>venv 재생성</td></tr>
+</table>
+</div>
+
+<!-- ================================================================== -->
+<h2 id="terms">9. 배운 용어</h2>
+<div class="grid2">
+  <div class="card">
+    <h3>웹 · API</h3>
+    <ul>
+      <li><b>API / 엔드포인트</b> — 프로그램끼리 대화하는 창구 / 그 주소 하나하나</li>
+      <li><b>GET · POST</b> — 조회 · 생성/명령</li>
+      <li><b>상태 코드</b> — 200 성공, 201 생성, 404 없음, 422 검증 실패, 500 버그, 503 일시적 불가</li>
+      <li><b>경로 / 쿼리 파라미터</b> — <code>/robots/pinky1</code> / <code>?fire_status=detected</code></li>
+      <li><b>요청 본문</b> — POST 로 보내는 JSON</li>
+      <li><b>OpenAPI · Swagger UI · ReDoc</b> — API 명세 / 그걸 그리는 테스트 화면 / 문서 화면</li>
+      <li><b>ASGI · uvicorn</b> — 서버↔앱 규격 / 그 규격의 서버</li>
+      <li><b>MIME · Content-Type · Cache-Control</b> — 데이터 종류 / 그 헤더 / 캐시 정책</li>
+      <li><b>MJPEG · multipart · boundary</b> — JPEG 연속 전송 영상 / 여러 조각 응답 / 조각 구분선</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>파이썬 · Pydantic</h3>
+    <ul>
+      <li><b>데코레이터 vs 어노테이션</b> — <code>@app.get</code> 은 함수를 등록하는 데코레이터, <code>x: str</code> 이 어노테이션(타입 힌트)</li>
+      <li><b>BaseModel · Field · Enum</b> — 데이터 모델 / 규칙·설명 / 정해진 값만 허용</li>
+      <li><b>model_dump · ** 언패킹</b> — 모델 → dict / dict → 키워드 인자</li>
+      <li><b>raise · try/except/else</b> — 예외 던지기 / 받기</li>
+      <li><b>with (컨텍스트 매니저)</b> — 들어갈 때 준비, 나올 때 반드시 정리 (Lock, 파일, lifespan)</li>
+      <li><b>스레드 · Lock · 경쟁 상태 · 데드락</b></li>
+      <li><b>async/await · 생성기(yield) · CancelledError</b></li>
+      <li><b>이름 가림(shadowing)</b> — 쿼리 이름을 <code>status</code> 로 하면 모듈이 가려짐</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>ROS 2</h3>
+    <ul>
+      <li><b>노드 · 토픽 · 발행/구독 · 콜백</b></li>
+      <li><b>Topic / Service / Action</b> — 계속 흐름 / 한 번 묻고 답 / 오래 걸리고 취소 가능</li>
+      <li><b>QoS (sensor data)</b> — 최신 데이터 우선</li>
+      <li><b>executor · spin</b> — 콜백을 실행하는 루프</li>
+      <li><b>cv_bridge · RGB/BGR</b> — 이미지 메시지 ↔ OpenCV, 색 순서 주의</li>
+      <li><b>image_transport</b> — <code>/compressed</code> 토픽도 함께 발행 (실물 Wi-Fi 에서 활용 예정)</li>
+      <li><b>OccupancyGrid · TF · AMCL</b> — 지도 격자 / 좌표계 관계 / 지도 위 위치추정</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>도구</h3>
+    <ul>
+      <li><b>venv · --system-site-packages</b> — 프로젝트 전용 패키지 상자 / 시스템 패키지도 보기</li>
+      <li><b>PEP 8</b> — import 순서, 빈 줄 2개, <code>=</code> 띄어쓰기 관례</li>
+      <li><b>Git</b> — commit · 해시 · diff · push · remote · 추적 브랜치 · .gitignore</li>
+      <li><b>Streamlit</b> — rerun, fragment, form, metric, dataframe, tabs(<code>.open</code>), 테마(config.toml)</li>
+      <li><b>환경변수</b> — <code>PINKY_API_URL</code> 로 서버 주소 바꾸기</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ================================================================== -->
+<h2 id="run">10. 실행 방법</h2>
+<pre># 0) 시뮬레이션
+ros2 launch pinky_gz_sim launch_sim.launch.xml
+
+# 1) FastAPI 서버                       → http://127.0.0.1:8000/docs
+cd ~/WorkPlace/HotPinky-119
+source /opt/ros/jazzy/setup.bash && source .venv/bin/activate
+uvicorn app.main:app --reload --timeout-graceful-shutdown 2
+
+# 2) 대시보드                            → http://localhost:8501
+cd ~/WorkPlace/HotPinky-119/dashboard && source .venv/bin/activate
+streamlit run app.py
+
+# 로봇 회전 테스트 (반드시 정지 명령도!)
+ros2 topic pub --times 20 -r 10 /cmd_vel geometry_msgs/msg/Twist "{angular: {z: 0.5}}"
+ros2 topic pub --times 5  -r 10 /cmd_vel geometry_msgs/msg/Twist "{}"</pre>
+
+<!-- ================================================================== -->
+<h2 id="next">11. 다음 할 일</h2>
+<div class="table-scroll">
+<table>
+  <tr><th>단계</th><th>내용</th></tr>
+  <tr><td><b>8</b></td><td>출동 작업 · <b>정지 API</b> · 수동/자동 모드 전환 (대시보드 🚒 출동 버튼, 화재 상태 흐름)</td></tr>
+  <tr><td>9</td><td>Nav2 연결: pinky2 를 실제 화재 지점으로 보내기, 도착하면 LED/램프 켜고 진화</td></tr>
+  <tr><td>10</td><td>시뮬레이션에 불 모형 배치, pinky1 카메라로 화재 탐지 (OpenCV 색상 → YOLO), 라이다로 거리 → 지도 좌표</td></tr>
+  <tr><td>이후</td><td>로봇 2대 네임스페이스(<code>/pinky1</code>, <code>/pinky2</code>), 대시보드 지도 화면(SLAM), 실물 핑키 연동</td></tr>
+</table>
+</div>
+<div class="callout ok">
+  <b>💡 메모</b> — 대시보드 카메라를 더 선명하게 하려면 <code>ros_bridge.py</code> 의 축소 크기를 960×540 으로 (실물 Wi-Fi 전송량 약 2배).
+</div>
+
+<footer>HotPinky-119 · 1일차 · 2026-11-19</footer>
+</div>
+</body>
+</html>
