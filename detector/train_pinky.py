@@ -26,7 +26,8 @@ OUT = HERE / "models" / "pinky_v1.pt"  # 감지 서버가 읽는 모델 파일
 
 ap = argparse.ArgumentParser(description="핑키프로 YOLO 학습")  # 옵션
 ap.add_argument("--base", default="yolov8n.pt", help="시작 모델 (처음엔 인터넷에서 받음)")  # 작은 모델: CPU 에서도 빠름
-ap.add_argument("--epochs", type=int, default=100, help="학습 횟수")  # 사진이 적어서 여러 번
+ap.add_argument("--epochs", type=int, default=120, help="학습 횟수")  # 사진이 적어서 여러 번
+ap.add_argument("--patience", type=int, default=0, help="이 횟수 동안 안 좋아지면 일찍 끝 (0 = 끝까지)")  # 검증 사진이 8장뿐이라 점수가 출렁여서 기본은 끝까지
 ap.add_argument("--imgsz", type=int, default=640, help="학습 그림 크기")  # 핑키 카메라 640x480
 ap.add_argument("--device", default="cpu", help="cpu 또는 0 (GPU)")  # 기본 CPU
 args = ap.parse_args()  # 읽기
@@ -38,7 +39,7 @@ model.train(  # 학습
     imgsz=args.imgsz,  # 크기
     device=args.device,  # 장치
     batch=8,  # 한 번에 8장 (CPU 메모리 아끼기)
-    patience=30,  # 30번 동안 안 좋아지면 일찍 끝
+    patience=args.patience or args.epochs,  # 일찍 끝내기 (0 이면 끝까지)
     fliplr=0.5,  # 좌우 뒤집기: 로봇은 좌우 대칭에 가까움
     degrees=5,  # 살짝 기울이기 (바닥이 기울어 보이는 장면)
     hsv_v=0.5,  # 밝기 바꾸기 (조명이 다른 곳)
@@ -48,6 +49,6 @@ model.train(  # 학습
     exist_ok=True,  # 덮어쓰기
     plots=True,  # 그래프 저장
 )  # 학습 끝
-best = HERE / "runs" / "pinky" / "weights" / "best.pt"  # 가장 좋은 모델
+best = HERE / "runs" / "pinky" / "weights" / "last.pt"  # 끝까지 배운 모델 (검증 사진이 적어서 best 는 우연히 좋은 초반 모델이 뽑힐 수 있음)
 shutil.copy(best, OUT)  # 감지 서버가 쓰는 자리로 복사
 print(f"[학습] 끝: {OUT}  (감지 서버를 다시 켜면 핑키 감지가 같이 돌아요)")  # 안내
