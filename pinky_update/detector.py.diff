@@ -1,0 +1,60 @@
+diff --git a/detector/detector.py b/detector/detector.py
+index 57fa836..c679ac1 100644
+--- a/detector/detector.py
++++ b/detector/detector.py
+@@ -3,6 +3,7 @@
+ 로봇 카메라 영상을 받아 YOLO 모델 2개로
+ - 요구조자 모델: Emergency(쓰러진 사람) / Normal(서 있는 사람)
+ - 화재 모델: fire(불꽃)
++- 핑키 모델: pinky(핑키프로 로봇) — 다른 로봇을 알아보기 (models/pinky_v1.pt, 없으면 건너뜀)
+ 을 찾고, 박스를 그린 영상(MJPEG)과 감지 결과(JSON)를 내보낸다.
+ 
+ 18단계: 자동 발견 보고 (기본 pinky1)
+@@ -35,22 +36,25 @@ API_URL = os.environ.get("PINKY_API_URL", "http://127.0.0.1:8000")  # 관제 서
+ MODELS_DIR = Path(__file__).parent / "models"  # 모델 파일이 있는 폴더
+ MODEL_PATH = os.environ.get("YOLO_MODEL", str(MODELS_DIR / "emergency_v1.pt"))  # 요구조자 모델 파일
+ FIRE_MODEL_PATH = os.environ.get("YOLO_FIRE_MODEL", str(MODELS_DIR / "fire_v1.pt"))  # 화재 모델 파일 (없으면 화재 감지 없이 동작)
++PINKY_MODEL_PATH = os.environ.get("YOLO_PINKY_MODEL", str(MODELS_DIR / "pinky_v1.pt"))  # 핑키프로 모델 파일 (없으면 핑키 감지 없이 동작)
+ CONF = float(os.environ.get("YOLO_CONF", "0.5"))  # 이 신뢰도 이상만 박스로 인정
+ IDLE_STOP = 10  # 이 시간(초) 동안 아무도 안 보면 감지 멈춤 (CPU 아끼기)
+ ROBOT_IDS = ("pinky1", "pinky2")  # 감지할 수 있는 로봇
+ AUTO_REPORT_ROBOTS = {r for r in os.environ.get("AUTO_REPORT_ROBOTS", "pinky1").split(",") if r}  # 18단계: 처음부터 자동 보고할 로봇 (탐사 로봇)
+ PERSON_LABELS = set(os.environ.get("PERSON_LABELS", "Emergency").split(","))  # 요구조자로 보는 이름표 (Normal = 서 있는 사람은 제외)
+ FIRE_LABELS = set(os.environ.get("FIRE_LABELS", "fire").split(","))  # 화재로 보는 이름표
++PINKY_LABELS = set(os.environ.get("PINKY_LABELS", "pinky").split(","))  # 핑키프로(로봇)로 보는 이름표 — 자동 보고에는 안 씀
+ REPORT_STREAK = int(os.environ.get("REPORT_STREAK", "3"))  # 몇 장 연속 보여야 보고할지 (잘못 본 것 거르기)
+ REPORT_INTERVAL = float(os.environ.get("REPORT_INTERVAL", "1.0"))  # 같은 종류는 이 시간[초]에 한 번만 보고 (관제 서버가 0.5 m 안은 합침)
+ CAMERA_HFOV = float(os.environ.get("CAMERA_HFOV", "62")) * 3.14159265 / 180  # 카메라 가로 시야각 [rad] (박스 위치 → 물체 방향)
+-COLORS = {"Emergency": (60, 60, 255), "Normal": (120, 200, 80), "fire": (0, 140, 255)}  # 박스 색 (BGR): 빨강 / 초록 / 주황
++COLORS = {"Emergency": (60, 60, 255), "Normal": (120, 200, 80), "fire": (0, 140, 255), "pinky": (180, 105, 255)}  # 박스 색 (BGR): 빨강 / 초록 / 주황 / 분홍
+ 
+ models = [YOLO(MODEL_PATH)]  # 모델 올리기 (서버 시작할 때 한 번): 요구조자 모델은 꼭 있어야 함
+-if Path(FIRE_MODEL_PATH).is_file():  # 화재 모델 파일이 있으면
+-    models.append(YOLO(FIRE_MODEL_PATH))  # 같이 올림 → 한 장면에 두 모델을 차례로 돌림
+-else:  # 없으면
+-    print(f"[감지] 화재 모델이 없어서 요구조자 감지만 해요: {FIRE_MODEL_PATH}")  # 안내만 하고 계속
++for _name, _path in (("화재", FIRE_MODEL_PATH), ("핑키", PINKY_MODEL_PATH)):  # 있으면 쓰는 모델들
++    if Path(_path).is_file():  # 모델 파일이 있으면
++        models.append(YOLO(_path))  # 같이 올림 → 한 장면에 모델들을 차례로 돌림
++    else:  # 없으면
++        print(f"[감지] {_name} 모델이 없어서 {_name} 감지 없이 해요: {_path}")  # 안내만 하고 계속
+ model_lock = threading.Lock()  # 두 로봇 스레드가 모델을 동시에 쓰지 않게
+ 
+ 
+@@ -128,7 +132,7 @@ class Worker:  # 로봇 1대의 감지 작업: 영상 읽기 → YOLO → 결과
+                 continue  # 처음으로
+             boxes = []  # 이번 장면에서 찾은 것들 (두 모델 결과를 합침)
+             with model_lock:  # 모델은 한 번에 하나씩
+-                for m in models:  # 요구조자 모델 → 화재 모델 순서로
++                for m in models:  # 요구조자 모델 → 화재 모델 → 핑키 모델 순서로
+                     result = m.predict(frame, conf=CONF, verbose=False)[0]  # YOLO 감지
+                     boxes += [  # 결과를 단순한 dict 로 바꿔 이어 붙임
+                         {
+@@ -229,6 +233,7 @@ def detections(robot_id: str):  # 대시보드 글자 표시용
+         "error": w.error,  # 문제 (없으면 None)
+         "fps": round(w.fps, 1),  # 초당 처리 장수
+         "boxes": w.boxes if fresh else [],  # 감지된 것들
++        "pinkies": [b for b in w.boxes if b["label"] in PINKY_LABELS] if fresh else [],  # 보이는 핑키프로 로봇들
+         "size": w.size,  # 19단계: 장면 크기 [가로, 세로] (박스 위치 → 방향)
+         "hfov": CAMERA_HFOV,  # 19단계: 카메라 가로 시야각 [rad]
+         "updated": w.updated,  # 19단계: 마지막 처리 시각 (time.time, 같은 PC 라 관제 서버와 비교 가능)

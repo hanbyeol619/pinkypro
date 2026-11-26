@@ -1,0 +1,5 @@
+# 핑키프로 인식 데이터 (train_pinky.py 가 읽음)
+train: images/train
+val: images/val
+names:
+  0: pinky
